@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from rest_framework import serializers
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, authentication_classes
 from rest_framework.response import Response
 
 DATA = Path(__file__).resolve().parent
@@ -49,7 +49,11 @@ def investigation(request):
     return Response(stage_data('signalement'))
 
 
+# Resolving a choice stores nothing and does not depend on the visitor. Without
+# authentication, a signed-in visitor's session no longer makes DRF demand a
+# CSRF token that the museum client does not send.
 @api_view(['POST'])
+@authentication_classes([])
 def resolve(request):
     serializer = DecisionSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)

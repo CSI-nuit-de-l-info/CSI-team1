@@ -1,0 +1,18 @@
+[Unit]
+Description=Horizon 2046 (CSI-team1) Django API via Gunicorn
+After=network.target
+
+[Service]
+Type=simple
+User=csi
+Group=csi
+WorkingDirectory=/home/csi/CSI-team1/backend
+EnvironmentFile=/home/csi/CSI-team1/backend/.env
+ExecStart=/home/csi/CSI-team1/backend/venv/bin/gunicorn museum_api.wsgi:application --bind 127.0.0.1:8001 --workers 3 --timeout 60 --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
