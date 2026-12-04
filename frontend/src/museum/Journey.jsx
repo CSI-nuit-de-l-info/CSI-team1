@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { museumRooms } from '../museumRooms.js';
-import { art, conceptualScenes } from './art.js';
+import { art, conceptualScenes, thumbnailOf } from './art.js';
 import { ExhibitSources } from './Exhibitions.jsx';
 import { ExhibitLink, MuseumLink } from './Links.jsx';
 import { RoomIcon } from './MuseumMap.jsx';
@@ -54,9 +54,12 @@ export function useReveal(dependency) {
   }, [dependency]);
 }
 
-export function InlineExhibit({ exhibit, visited, onVisit, navigate, back, compact = false }) {
+export function InlineExhibit({ exhibit, visited, onVisit, navigate, back, compact = false, label }) {
   return <details className="inline-exhibit" data-kind={exhibit.kind} onToggle={event => { if (event.currentTarget.open) onVisit(exhibit.id); }}>
-    <summary>
+    {label ? <summary className="inline-exhibit-label">
+      <span className="inline-exhibit-heading"><strong>{label}</strong></span>
+      <span className="inline-exhibit-toggle" aria-hidden="true" />
+    </summary> : <summary>
       <span className="inline-exhibit-year">{exhibit.year}</span>
       <span className="inline-exhibit-heading">
         <span className="inline-exhibit-status">{statusLabels[exhibit.kind]} · {exhibit.topic}{visited ? ' · Visitée' : ''}</span>
@@ -64,7 +67,7 @@ export function InlineExhibit({ exhibit, visited, onVisit, navigate, back, compa
         {!compact && <span className="inline-exhibit-summary">{exhibit.summary}</span>}
       </span>
       <span className="inline-exhibit-toggle" aria-hidden="true" />
-    </summary>
+    </summary>}
     <div className="inline-exhibit-body">
       <p>{exhibit.body}</p>
       {exhibit.impact && <p className="inline-exhibit-impact"><strong>Ce que cela a changé</strong> {exhibit.impact}</p>}
@@ -94,11 +97,11 @@ export function Chronicle({ exhibits, visited, onVisit, navigate, onOpenArchive,
   </section>;
 }
 
-function RoomCard({ room, count, total, selected, onSelect }) {
+function RoomCard({ room, projects, count, total, selected, onSelect, navigate, visited }) {
   const scene = roomScenes[room.id];
-  return <li data-reveal>
+  return <li className="gallery-entry" data-reveal data-open={selected || undefined} style={{ '--room-accent': room.accent }}>
     <button type="button" className="gallery-door" aria-expanded={selected} aria-controls="gallery-room-panel"
-      style={{ '--room-accent': room.accent, '--room-art': scene ? 'url(' + scene.src + ')' : 'none' }} onClick={() => onSelect(selected ? null : room.id)}>
+      style={{ '--room-art': scene ? 'url(' + scene.src + ')' : 'none' }} onClick={() => onSelect(selected ? null : room.id)}>
       <span className="gallery-door-art" aria-hidden="true"><RoomIcon name={room.icon} /></span>
       <span className="gallery-door-theme">{room.theme}</span>
       <strong className="gallery-door-title">{room.title}</strong>
@@ -108,6 +111,21 @@ function RoomCard({ room, count, total, selected, onSelect }) {
         {count} / {total} visitée{count > 1 ? 's' : ''}
       </span>
     </button>
+    {projects.length > 0 && <ul className="gallery-projects" aria-label={'Expositions de la salle ' + room.title}>
+      {projects.map(exhibit => {
+        const thumb = thumbnailOf(exhibit.id);
+        return <li key={exhibit.id}>
+          <ExhibitLink exhibit={exhibit} back={{ page: 'room', id: room.id }} navigate={navigate} className="gallery-project">
+            <span className="gallery-project-thumb" aria-hidden="true">{thumb
+              ? <img src={thumb} alt="" loading="lazy" decoding="async" width="48" height="36" />
+              : <RoomIcon name={room.icon} />}</span>
+            <span className="gallery-project-year">{exhibit.year}</span>
+            <span className="gallery-project-title">{exhibit.title}</span>
+            {visited.includes(exhibit.id) && <span className="gallery-project-seen">Visitée</span>}
+          </ExhibitLink>
+        </li>;
+      })}
+    </ul>}
   </li>;
 }
 
@@ -146,13 +164,14 @@ export function MuseumGalleries({ exhibits, visited, selected, onSelect, onVisit
   return <section className="journey-chapter galleries" id="salles" tabIndex="-1" aria-labelledby="salles-title">
     <div className="wrap">
       <header className="chapter-heading" data-reveal>
-        <p className="eyebrow">Chapitre II · Les six salles</p>
+        <p className="eyebrow">L’atrium · six salles</p>
         <h2 id="salles-title">Les réussites de l’Humanité</h2>
-        <p>Chaque salle rassemble une question scientifique, ses découvertes et une expérience à manipuler. Elle s’ouvre ici même.</p>
+        <p>Approchez une salle pour découvrir ses expositions et entrez directement dans celle qui vous intrigue. Ouvrir la salle dévoile aussi son expérience à manipuler.</p>
       </header>
       <ul className="gallery-doors">{rooms.map(item => {
         const ids = item.exhibits.filter(available);
-        return <RoomCard key={item.id} room={{ ...item, exhibits: ids }} total={ids.length}
+        return <RoomCard key={item.id} room={{ ...item, exhibits: ids }} total={ids.length} navigate={navigate} visited={visited}
+          projects={ids.map(id => exhibits.find(exhibit => exhibit.id === id)).filter(Boolean)}
           count={ids.filter(id => visited.includes(id)).length} selected={selected === item.id} onSelect={onSelect} />;
       })}</ul>
       <div id="gallery-room-panel" className="gallery-room-panel" role="region" aria-labelledby={room ? 'gallery-room-title' : undefined} hidden={!room}>
@@ -185,7 +204,7 @@ export function FutureLabs({ exhibits, visited, onVisit, navigate }) {
                 ? <MuseumLink className="primary" href="/#maquette" navigate={navigate}>Piloter OceanGuard ici</MuseumLink>
                 : <ExhibitLink className="primary" exhibit={exhibit} back={{ page: 'home' }} navigate={navigate}>Entrer dans le laboratoire</ExhibitLink>}
             </div>
-            <InlineExhibit exhibit={exhibit} compact visited={visited.includes(exhibit.id)} onVisit={onVisit} navigate={navigate} back={{ page: 'home' }} />
+            <InlineExhibit exhibit={exhibit} compact label={'Fiche scientifique et limites' + (visited.includes(exhibit.id) ? ' · lue' : '')} visited={visited.includes(exhibit.id)} onVisit={onVisit} navigate={navigate} back={{ page: 'home' }} />
           </div>
         </article>;
       })}</div>

@@ -3,35 +3,35 @@
    rhythm and one set of section surfaces for every page and both themes. */
 
 :root {
-  --fs-body: .9rem;
-  --fs-small: .8rem;
-  --fs-eyebrow: .66rem;
-  --fs-button: .8125rem;
-  --fs-h3: clamp(1.02rem, 1.3vw, 1.2rem);
-  --fs-h2: clamp(1.35rem, 2.2vw, 1.85rem);
-  --fs-chapter: clamp(1.6rem, 2.7vw, 2.25rem);
-  --fs-page: clamp(1.75rem, 3vw, 2.5rem);
-  --fs-display: clamp(2.1rem, 4vw, 3.5rem);
+  --fs-body: .85rem;
+  --fs-small: .76rem;
+  --fs-eyebrow: .62rem;
+  --fs-button: .75rem;
+  --fs-h3: clamp(.95rem, 1.15vw, 1.08rem);
+  --fs-h2: clamp(1.2rem, 1.9vw, 1.6rem);
+  --fs-chapter: clamp(1.4rem, 2.3vw, 1.95rem);
+  --fs-page: clamp(1.55rem, 2.6vw, 2.15rem);
+  --fs-display: clamp(1.9rem, 3.4vw, 3rem);
   --radius-control: .45rem;
   --radius-card: .8rem;
   --space-section: clamp(2.5rem, 5.5vw, 4.25rem);
-  /* Harmonised accent: the luminous lime, slightly softened to sit with the pastel room tones */
-  --accent: #cfeb9b;
-  --accent-soft: #cfeb9b26;
-  --action-hover: #e0f4bd;
-  --section-glow: #cfeb9b0d;
+  /* Temporal palette accent: instrument blue */
+  --accent: #78b9ff;
+  --accent-soft: #78b9ff24;
+  --action-hover: #a9d2ff;
+  --section-glow: #78b9ff0f;
 }
 :root[data-theme="light"] {
-  --accent: #2b5e3b;
-  --accent-soft: #2b5e3b1f;
-  --action-hover: #1f4a2d;
-  --section-glow: #2b5e3b0a;
+  --accent: #215ea8;
+  --accent-soft: #215ea81a;
+  --action-hover: #174a88;
+  --section-glow: #215ea80a;
 }
-.hero, .card-art, .coast-stage, .labs, .gallery-room-head { --accent: #cfeb9b; --action-hover: #e0f4bd; }
+.hero, .card-art, .coast-stage, .labs, .gallery-room-head { --accent: #78b9ff; --action-hover: #a9d2ff; }
 
 body { font-size: var(--fs-body); line-height: 1.6; }
 .eyebrow { font-size: var(--fs-eyebrow); letter-spacing: .14em; margin-bottom: .5rem; }
-.lede { font-size: .95rem; max-width: 34rem; }
+.lede { font-size: .88rem; max-width: 32rem; }
 p { line-height: 1.6; }
 
 /* Headings */
@@ -42,9 +42,9 @@ h3 { font-size: var(--fs-h3); letter-spacing: -.015em; line-height: 1.22; }
 .museum-heading h1, .room-arrival h1, .museum-section > h1, .legacy-cover h1, .account-heading h1 { font-size: var(--fs-page); line-height: 1.04; }
 .chapter-heading h2, .legacy-spread h2, .heritage .chapter-heading h2 { font-size: var(--fs-chapter); line-height: 1.06; letter-spacing: -.04em; }
 .museum-section h2, .map-preview h2, .room-content h2, .exhibit-reading h2, .era-copy h2, .timeline-preview h3, .passport h2 { font-size: var(--fs-h2); }
-.chapter-heading p:not(.eyebrow) { font-size: .95rem; }
+.chapter-heading p:not(.eyebrow) { font-size: .88rem; }
 .legacy-trail h3, .lab-card-copy h3 { font-size: var(--fs-h3); line-height: 1.22; }
-.gallery-door-title { font-size: clamp(1.15rem, 1.5vw, 1.35rem); }
+.gallery-door-title { font-size: clamp(1.05rem, 1.3vw, 1.2rem); }
 .gallery-room-head h3 { font-size: var(--fs-page); }
 .gallery-room-body .room-interaction h2 { font-size: var(--fs-h3); }
 .era-scene .era-year { font-size: clamp(2.6rem, 5.5vw, 4.6rem); }
@@ -54,41 +54,43 @@ h3 { font-size: var(--fs-h3); letter-spacing: -.015em; line-height: 1.22; }
 .time-warp-room { font-size: clamp(1.5rem, 3.2vw, 2.4rem); }
 .time-warp-readout { padding: 1rem 1.75rem; }
 .card-art { min-height: 6rem; padding: 1rem; font-size: 2.3rem; }
-.inline-exhibit-year { font-size: 1.1rem; }
-.inline-exhibit-heading strong { font-size: .92rem; }
-.inline-exhibit-status, .gallery-door-theme, .lab-card-year, .hero-rooms-label { font-size: .64rem; }
-.inline-exhibit-summary, .gallery-door-question, .lab-card-copy > p, .account-lede, .archives-head p:not(.eyebrow) { font-size: .85rem; }
-.account-hint, .account-privacy, .account-alt, .passport-account { font-size: .78rem; }
+.inline-exhibit-year { font-size: 1rem; }
+.inline-exhibit-heading strong { font-size: .86rem; }
+.inline-exhibit-status, .gallery-door-theme, .lab-card-year, .hero-rooms-label { font-size: .6rem; }
+.inline-exhibit-summary, .gallery-door-question, .lab-card-copy > p, .account-lede, .archives-head p:not(.eyebrow) { font-size: .8rem; }
+.account-hint, .account-privacy, .account-alt, .passport-account { font-size: .74rem; }
 
-/* Controls: one compact size everywhere */
+/* Controls: one compact size everywhere.
+   Touch targets stay at least 24px tall (WCAG 2.2 target size, AA). */
+button, .primary, .outline-link, .account-button { min-height: 1.75rem; }
 button, .primary, .outline-link, .account-button, .museum-bar nav a { font-size: var(--fs-button); }
-button, .primary, .outline-link { padding: .4rem .75rem; border-radius: var(--radius-control); font-weight: 650; line-height: 1.35; }
-.theme-toggle, .header-actions > button { padding: .34rem .7rem; }
+button, .primary, .outline-link { padding: .32rem .62rem; border-radius: var(--radius-control); font-weight: 650; line-height: 1.35; }
+.theme-toggle, .header-actions > button { padding: .28rem .6rem; }
 .museum-bar { padding-block: .6rem; }
-.brand { font-size: .82rem; }
-.account-button { padding: .26rem .7rem .26rem .3rem; gap: .4rem; }
-.account-avatar { width: 1.35rem; height: 1.35rem; font-size: .68rem; }
-.account-submit { min-height: 2.45rem; font-size: .85rem; }
+.brand { font-size: .76rem; }
+.account-button { padding: .2rem .6rem .2rem .25rem; gap: .35rem; }
+.account-avatar { width: 1.2rem; height: 1.2rem; font-size: .62rem; }
+.account-submit { min-height: 2.2rem; font-size: .8rem; }
 .account-field { gap: .25rem; }
-.account-field label { font-size: .82rem; }
-.account-field input { min-height: 2.35rem; padding: .45rem .7rem; font-size: .88rem; border-radius: var(--radius-control); }
+.account-field label { font-size: .78rem; }
+.account-field input { min-height: 2.15rem; padding: .38rem .65rem; font-size: .84rem; border-radius: var(--radius-control); }
 .account-input:has(.account-reveal) input { padding-right: 5rem; }
-.account-reveal { min-height: 1.8rem; padding: .15rem .55rem; font-size: .72rem; }
+.account-reveal { min-height: 1.6rem; padding: .1rem .5rem; font-size: .68rem; }
 .account-switch { margin-bottom: 1.4rem; }
-.account-switch a { padding: .36rem .8rem; font-size: var(--fs-button); }
+.account-switch a { padding: .3rem .7rem; font-size: var(--fs-button); }
 .account-form { gap: .85rem; }
 .account-panel { padding: clamp(1.25rem, 4vw, 3rem); }
 .account-panel > * { max-width: 23rem; }
 .account-page { min-height: min(40rem, calc(100svh - 5rem)); width: min(1100px, calc(100% - 2.5rem)); border-radius: 1rem; }
 .account-portal { width: min(40%, 15rem); }
 .hero-rooms { gap: .4rem; margin-top: 1.25rem; }
-.hero-rooms a { padding: .28rem .65rem .28rem .32rem; font-size: .78rem; gap: .4rem; }
-.hero-rooms svg { width: 1.2rem; height: 1.2rem; }
+.hero-rooms a { padding: .22rem .55rem .22rem .26rem; font-size: .72rem; gap: .35rem; }
+.hero-rooms svg { width: 1.05rem; height: 1.05rem; }
 .chronicle-archive, .gallery-room-actions a:not(.primary) { font-size: var(--fs-small); }
-.inline-exhibit-toggle { width: 1.6rem; height: 1.6rem; }
+.inline-exhibit-toggle { width: 1.4rem; height: 1.4rem; }
 .inline-exhibit-toggle::before, .inline-exhibit-toggle::after { width: .65rem; }
 .museum-bar nav a[data-progress]::after { font-size: .62rem; }
-.journey-rail-dot { width: 1.6rem; height: 1.6rem; font-size: .66rem; }
+.journey-rail-dot { width: 1.45rem; height: 1.45rem; font-size: .62rem; }
 
 /* Components: tighter, consistent radius */
 .card, .panel, .inline-exhibit, .lab-card, .gallery-door, .gallery-room, .investigation-evidence, .investigation-log { border-radius: var(--radius-card); }
@@ -119,7 +121,28 @@ button, .primary, .outline-link { padding: .4rem .75rem; border-radius: var(--ra
 .coast-section, .heritage { background: radial-gradient(ellipse at 85% 0%, var(--section-glow), transparent 55%), var(--bg); }
 [data-theme="light"] .workshops, [data-theme="light"] .timeline, [data-theme="light"] .investigation { background: var(--surface-2); }
 [data-theme="light"] .coast-section { background: var(--bg); }
-.labs { background: radial-gradient(ellipse at 15% 0%, #aebcea12, transparent 55%), #0a0d13; }
+.labs { background: radial-gradient(ellipse at 15% 0%, #e6bcff12, transparent 55%), #0c1426; }
 .timeline-preview { background: linear-gradient(125deg, var(--surface) 55%, color-mix(in srgb, var(--tone) 35%, var(--surface))); }
 [data-theme="light"] .timeline-preview { background: linear-gradient(125deg, var(--surface) 50%, color-mix(in srgb, var(--tone) 16%, var(--surface))); }
 .section { padding-block: var(--space-section); }
+
+/* Hero time portal ("vortex"): smaller, with its entry button kept at the
+   same relative spot on the rings. */
+.entrance-portal { width: min(44%, 40rem); inset-inline-end: 2%; }
+.portal-entry { inset-inline-end: 19%; font-size: var(--fs-button); }
+.portal-entry span:last-child { padding: .3rem .7rem; }
+.portal-entry-icon { width: 2.3rem; height: 2.3rem; font-size: 1.05rem; border-width: 2px; }
+@media (max-width: 900px) {
+  .entrance-portal { width: min(78%, 20rem); inset-inline-end: auto; }
+  .portal-entry { inset-inline-end: auto; }
+}
+
+/* Phones: header actions become icon buttons so they never cover the logo.
+   Accessible names come from aria-label on both buttons. */
+@media (max-width: 620px) {
+  .museum-bar .header-actions .theme-toggle { font-size: 0; min-width: 44px; padding-inline: .5rem; }
+  .museum-bar .header-actions .theme-toggle span { font-size: .95rem; }
+  .museum-bar .account-button { min-height: 44px; min-width: 44px; justify-content: center; padding: .2rem .45rem; }
+  .museum-bar .account-button-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .museum-bar nav a[data-progress]::after { margin-left: .25rem; }
+}

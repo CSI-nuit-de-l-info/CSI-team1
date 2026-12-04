@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { museumRooms } from '../museumRooms.js';
 
 const PRESENT = 2026;
-const COUNT_MS = 780;
-const LIFETIME_MS = 1350;
+const COUNT_MS = 560;
+const LIFETIME_MS = 900;
 const labels = { future: 'Saut vers le futur', past: 'Retour dans le passé' };
 
 function motionAllowed() {

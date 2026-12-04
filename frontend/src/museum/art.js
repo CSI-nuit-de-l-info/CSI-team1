@@ -7,7 +7,7 @@ import dart from '../../assets/scenes/dart.svg?no-inline';
 import desert from '../../assets/scenes/namib.svg?no-inline';
 import refuge from '../../assets/scenes/refuge.svg?no-inline';
 
-import aquagenesis from '../../assets/scenes/aquagenesis-future.webp';
+import aquagenesis from '../../assets/scenes/aquagenesis-future.png';
 import terrapulse from '../../assets/scenes/terrapulse-future.webp';
 import oceanguard from '../../assets/scenes/oceanguard-future.webp';
 
@@ -70,3 +70,8 @@ export const narrativeChapters = [
 export function exhibitChapter(id) {
   return narrativeChapters.find(chapter => chapter.id === id);
 }
+
+// Small illustration for a project preview: a real image when the exhibition
+// has one, otherwise undefined (callers show the room's line icon instead).
+const thumbnails = { pluto: art.pluto, carina: art.carina, coast: art.coast, ...conceptualScenes };
+export const thumbnailOf = id => thumbnails[exhibitsGuide[id]?.art]?.src;

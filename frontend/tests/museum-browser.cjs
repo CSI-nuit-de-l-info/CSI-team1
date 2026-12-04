@@ -365,11 +365,19 @@ async function run() {
       `, 700);
     }
 
+    // The vortex crosses straight into the museum plan: a cinematic dive (skippable), then the six rooms.
     await evaluate('document.querySelector(".portal-entry").focus()');
     await press('Enter');
-    await waitFor('document.querySelector(".era-year")?.textContent === "2006"');
+    await waitFor('document.documentElement.dataset.vortex === "full" && Boolean(document.querySelector(".vortex-skip"))');
+    await click('.vortex-skip', 'Passer l’entrée');
+    await waitFor('new URLSearchParams(location.search).get("view") === "map" && document.activeElement.id === "map-title" && !document.querySelector(".vortex-veil")');
+    assert.equal(await evaluate('document.querySelectorAll(".floor-room").length'), 6);
+    // Hover (or focus) a room: its projects appear without any click.
+    await evaluate('document.querySelectorAll(".floor-room")[4].dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }))');
+    await waitFor('document.querySelector(".map-preview h2").textContent.includes("gardiens") && document.querySelectorAll(".map-preview .map-project").length === 2');
     await evaluate('history.back()');
-    await waitFor('document.querySelector(".museum-entrance").checkVisibility()');
+    // Headless Chrome tears a finished view transition down on its next frame, so ask for one.
+    await waitFor('new Promise(done => requestAnimationFrame(() => done(location.search === "" && document.querySelector(".museum-entrance").checkVisibility() && !document.documentElement.dataset.travel)))');
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'reduce'}] });
 
     // The hero now scrolls into the journey ("Explorer librement"); the map stays one click away in the header.
@@ -425,7 +433,8 @@ async function run() {
     await waitFor('Boolean(document.querySelector(".era-visual .museum-art-oceanguard img")?.naturalWidth)');
     await shot('10-timeline-2046');
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'no-preference'}] });
-    await evaluate('Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {})))');
+    // The temporal clock's orbital ring turns slowly forever; wait only for finite animations.
+    await evaluate('Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})))');
     const idleFrames = await evaluate(`(${frameSample})(false)`);
     const activeFrames = [];
     for (const direction of ['backward', 'forward', 'backward']) {
@@ -433,7 +442,11 @@ async function run() {
       await waitFor(`document.querySelector('.era-scene').dataset.direction === '${direction}'`);
     }
     assert.equal(await evaluate('document.querySelector(".era-scene").dataset.direction'), 'backward');
-    assert.equal(await evaluate('getComputedStyle(document.querySelector(".era-year")).animationName'), 'year-reveal');
+    // Chronosphere: an adjacent stop is a minor temporal jump (one short crossfade),
+    // and the scene always settles back to rest with no running animation.
+    assert.equal(await evaluate('document.querySelector(".era-scene").dataset.jump'), 'minor');
+    await waitFor('document.querySelector(".era-scene").dataset.stage === "idle"');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".era-year")).animationName'), 'none');
     if (['1', 'timeline'].includes(process.env.HORIZON_MOTION_PREVIEW)) {
       await captureMotion('timeline-motion', '.era-scene', `document.querySelector('.era-controls button:last-child').click()`, 340);
     }
@@ -482,7 +495,7 @@ async function run() {
     await evaluate('document.querySelector(".brand").click()');
     await waitFor('Boolean(document.querySelector(".museum-entrance").checkVisibility())');
     await shot('25-homepage-mobile');
-    await evaluate('document.querySelector(".portal-equivalent").click()');
+    await click('.museum-bar nav a', 'Traversée');
     await waitFor('document.querySelector(".era-year")?.textContent === "2006"');
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
     await shot('26-timeline-mobile');

@@ -1,5 +1,5 @@
 .legacy-passport {
-  --legacy-metal:#78b7ab;
+  --legacy-metal:#78b9ff;
   --legacy-gold:#e4c28b;
   padding-block:clamp(1.5rem,4vw,3.5rem);
   overflow-wrap:anywhere;
@@ -13,13 +13,13 @@
   gap:clamp(1rem,4vw,4rem);
   padding:clamp(1.25rem,5vw,5rem);
   overflow:hidden;
-  color:#f8f3df;
+  color:#f1f5ff;
   background:radial-gradient(ellipse at 77% 54%, #31585c 0%, #1d3843 31%, transparent 68%),
     linear-gradient(135deg,#222d36,#111b27 58%,#152b31);
   border:1px solid #648687;
   border-block-end:6px ridge #6e8b88;
   border-radius:.65rem;
-  box-shadow:0 .8rem 1.7rem #0b0e1440, inset 0 1px #e4c28b77;
+  box-shadow:0 .8rem 1.7rem #070b1640, inset 0 1px #e4c28b77;
 }
 .legacy-cover::before {
   content:"";
@@ -34,11 +34,11 @@
 .legacy-cover h1 { font-size:clamp(3rem,7.6vw,8rem); line-height:.92; }
 .legacy-cover .eyebrow { color:var(--legacy-gold); }
 .legacy-cover p:last-child { max-width:44ch; }
-.legacy-seal { position:relative; align-self:center; width:min(100%,21rem); margin-inline:auto; color:#bff1cd; }
+.legacy-seal { position:relative; align-self:center; width:min(100%,21rem); margin-inline:auto; color:#a9d2ff; }
 .legacy-seal svg { display:block; width:100%; }
 .legacy-seal > div { position:absolute; inset:0; display:grid; place-content:center; text-align:center; gap:.15rem; }
 .legacy-seal strong { font:400 clamp(1.65rem,4vw,4.6rem)/1 Georgia,serif; letter-spacing:-.07em; }
-.legacy-seal span { color:#f3f6e9; font-size:clamp(.7rem,1.4vw,.98rem); }
+.legacy-seal span { color:#f1f5ff; font-size:clamp(.7rem,1.4vw,.98rem); }
 .legacy-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem 1rem; margin-block:1rem .5rem; }
 .legacy-actions a { display:inline-flex; align-items:center; min-height:44px; }
 .legacy-privacy { color:var(--muted); max-width:76ch; font-size:.9rem; }
@@ -58,13 +58,13 @@
   place-items:center;
   width:2.9rem;
   aspect-ratio:1;
-  color:#d6e4e1;
+  color:#c2cee2;
   background:linear-gradient(145deg,#354751,#1c2931);
   border:3px double var(--stamp-color,var(--legacy-metal));
   border-radius:.6rem 1rem;
   box-shadow:inset 0 0 0 2px #1a2c34;
 }
-.legacy-stamp[data-earned=true] { color:#fff3ce; background:linear-gradient(145deg,#4c776f,#232d35 64%); border-color:var(--legacy-gold); box-shadow:0 2px 0 #ab8055,inset 0 0 0 2px #c7a47450; }
+.legacy-stamp[data-earned=true] { color:#fff3ce; background:linear-gradient(145deg,#2a4e80,#111b30 64%); border-color:var(--legacy-gold); box-shadow:0 2px 0 #ab8055,inset 0 0 0 2px #c7a47450; }
 .legacy-stamp svg { width:1.55rem; }
 .legacy-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,4vw,4rem); }
 .legacy-exhibits { list-style:none; padding:0; }
@@ -96,21 +96,21 @@
   .legacy-seal { max-width:10rem; margin-inline:0; }
   .legacy-cover { gap:.35rem; }
   .legacy-rooms li { padding-inline:.15rem; grid-template-columns:1fr; gap:.1rem; }
-  .legacy-trail { --legacy-metal:#78b7ab; }
+  .legacy-trail { --legacy-metal:#78b9ff; }
 }
 @page legacy-report { size:A4; margin:13mm; }
 @media print {
   body:has(.legacy-passport) {
     color-scheme:light;
     background:white;
-    color:#172321;
+    color:#142136;
   }
   body:has(.legacy-passport) :is(.skip,.museum-bar,.footer,.museum-notice,#museum-view > :not(.legacy-passport),.legacy-actions,.legacy-screen-only) { display:none !important; }
   .legacy-passport {
-    --text:#172321;
-    --muted:#3c4947;
-    --line:#b8c1bf;
-    --accent:#24473c;
+    --text:#142136;
+    --muted:#485a73;
+    --line:#c7d1df;
+    --accent:#215ea8;
     page:legacy-report;
     width:100%;
     padding:0;
@@ -118,7 +118,7 @@
     color:var(--text);
   }
   .legacy-passport :is(h1,h2,h3,h4,h5) { break-after:avoid; color:var(--text); }
-  .legacy-cover { display:grid; grid-template-columns:1fr 32mm; padding:5mm; color:var(--text); background:white; border:1px solid #59766d; box-shadow:none; break-inside:avoid; }
+  .legacy-cover { display:grid; grid-template-columns:1fr 32mm; padding:5mm; color:var(--text); background:white; border:1px solid #60728d; box-shadow:none; break-inside:avoid; }
   .legacy-cover::before { display:none; }
   .legacy-cover .eyebrow,.legacy-seal,.legacy-seal span { color:var(--accent); }
   .legacy-cover h1 { font-size:30pt; }

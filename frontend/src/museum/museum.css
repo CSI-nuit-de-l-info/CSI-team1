@@ -20,28 +20,14 @@
 .museum-art-desert { color: #ffd39c; background: #392c2a; }
 .museum-art-climate { color: #c7e6a2; background: #23382d; }
 .museum-art-signal { color: #acd5ff; background: #1a2947; }
-.museum-credit { padding: .55rem .8rem; font-size: .82rem; line-height: 1.35; color: #e4e9f0; background: #16212c; }
+.museum-credit { padding: .55rem .8rem; font-size: .82rem; line-height: 1.35; color: #dce4f2; background: #0c1426; }
 .museum-credit a { text-underline-offset: .18em; }
 .museum-text-list { list-style: none; padding: 0; }
 .museum-text-list li { border-top: 1px solid var(--line); padding: .5rem 0; }
 .museum-text-list li a { display: inline-flex; align-items: center; min-height: 35px; text-underline-offset: .2em; }
 .museum-text-list small { display: block; color: var(--muted); }
 
-/* Architectural plan with HTML room controls */
-.museum-map-layout { display: grid; grid-template-columns: minmax(0, 2.8fr) minmax(15rem, 1fr); align-items: start; gap: clamp(.9rem, 2.5vw, 2rem); }
-.museum-floor { aspect-ratio: 760 / 500; position: relative; min-width: 0; background: #14212d; border: 1px solid #526777; border-radius: .55rem; overflow: hidden; }
-.museum-blueprint { display: block; width: 100%; height: 100%; }
-.museum-passages { stroke: #607888; stroke-width: 18; fill: none; opacity: .5; }
-.chamber { stroke: var(--room-accent); stroke-width: 1.4; fill: color-mix(in srgb, var(--room-accent) 12%, #14212d); }
-.chamber.is-selected { stroke: #cfeb9b; stroke-width: 3; fill: color-mix(in srgb, var(--room-accent) 25%, #14212d); }
-.chamber-inside { fill: none; stroke: var(--room-accent); opacity: .28; stroke-dasharray: 3 6; stroke-width: 5; }
-.floor-room { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); width: 24%; text-align: center; display: grid; justify-items: center; align-content: center; gap: .12rem; min-height: 44px; padding: .15rem; color: #f7f4ec; text-decoration: none; font-weight: 700; line-height: 1.2; border-radius: .2rem; }
-.floor-room svg { width: clamp(1.3rem, 3vw, 2.35rem); color: var(--room-accent); }
-.floor-room small { color: #d7e0e4; font-size: .78rem; font-weight: 400; }
-.floor-room[aria-current] > span, .floor-room:hover > span { text-decoration: underline; text-underline-offset: .22em; }
-.map-preview { min-width: 0; border-block-start: 3px solid var(--gallery-accent); padding: 1rem; background: var(--surface); }
-.map-preview .museum-visit-count { padding: .55rem 0; font-weight: 700; }
-.map-preview .primary { margin-bottom: .45rem; }
+/* Museum plan: see museum-plan.css */
 
 /* Chronological gallery */
 .era-controls { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-bottom: .6rem; }
@@ -57,7 +43,7 @@
 .era-stops { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; padding: 0; margin: 1rem 0; list-style: none; }
 .era-stops a { display: grid; align-content: start; min-height: 66px; height: 100%; padding: .4rem .55rem; line-height: 1.25; text-decoration: none; border: 1px solid var(--line); border-top-width: 3px; border-radius: .25rem; }
 .era-stops a span { font-size: .86rem; overflow-wrap: anywhere; }
-.era-stops a.stop-fiction { border-top-color: #978bd2; }
+.era-stops a.stop-fiction { border-top-color: var(--st-future); }
 .era-stops a[aria-current] { background: var(--selected-surface); border-color: var(--accent); }
 .era-stops a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .museum-connection { margin-top: 1rem; background: var(--surface); border-inline-start: 3px solid var(--accent); padding: .8rem 1rem; }
@@ -75,7 +61,7 @@
 .room-arrival > div > p:last-child { font-size: 1.18rem; margin-block-end: 0; }
 .room-arrival > div > .eyebrow { color: var(--gallery-accent); }
 .room-arrival .museum-art { position: absolute; z-index: -2; inset: 0; display: grid; grid-template-rows: minmax(0,1fr) auto; }
-.room-arrival::after { content: ""; position: absolute; z-index: -1; inset: 0 0 2rem; background: linear-gradient(90deg, #09151beb 3%, #09151ba8 43%, #09151b0a 90%), linear-gradient(0deg, #09151bdd, transparent 75%); pointer-events: none; }
+.room-arrival::after { content: ""; position: absolute; z-index: -1; inset: 0 0 2rem; background: linear-gradient(90deg, #070b16eb 3%, #070b16a8 43%, #070b160a 90%), linear-gradient(0deg, #070b16dd, transparent 75%); pointer-events: none; }
 .room-oceans .room-arrival .museum-art { inset-inline-start: 19%; }
 .room-oceans .room-arrival > div { border-inline-start: .26rem solid var(--gallery-accent); margin-inline-start: .8rem; }
 .room-content, .exhibit-reading { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 3rem); margin-block: 1.5rem; }
@@ -92,9 +78,9 @@
 .webb-surface { position: relative; isolation: isolate; aspect-ratio: 1280 / 741; background: #121e31; }
 .webb-surface picture { position: absolute; inset: 0; }
 .webb-surface img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.webb-availability { position: absolute; inset: auto 0 0; margin: 0; padding: .55rem .75rem; color: #f3f4e9; background: #121e31; }
-.webb-point { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid #cfeb9b; color: #cfeb9b; background: #171d25e8; border-radius: 50%; }
-.webb-point[aria-pressed="true"] { background: #cfeb9b; color: #12200a; box-shadow: 0 0 0 6px #111827a8; }
+.webb-availability { position: absolute; inset: auto 0 0; margin: 0; padding: .55rem .75rem; color: #f1f5ff; background: #121e31; }
+.webb-point { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid #78b9ff; color: #78b9ff; background: #171d25e8; border-radius: 50%; }
+.webb-point[aria-pressed="true"] { background: #78b9ff; color: #070b16; box-shadow: 0 0 0 6px #111827a8; }
 .webb-notes { padding: 1rem; background: var(--surface); border-top: 3px solid var(--accent); }
 .webb-choices { list-style: none; padding: 0; display: grid; gap: .4rem; }
 .webb-choices button { width: 100%; text-align: start; min-height: 44px; }
@@ -103,14 +89,10 @@
 .catalogue-exhibit { margin-top: auto; display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .museum-passport { padding-block: 1.2rem; }
 @media (max-width: 850px) {
-  .museum-map-layout, .webb-lab { grid-template-columns: 1fr; }
+  .webb-lab { grid-template-columns: 1fr; }
   .room-arrival { min-height: 21rem; }
 }
 @media (max-width: 620px) {
-  .museum-floor { aspect-ratio: auto; border-radius: .35rem; padding: .45rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .3rem; }
-  .museum-blueprint { grid-column: 1 / -1; height: auto; max-height: 16rem; }
-  .floor-room { position: static; width: auto; transform: none; min-height: 66px; border: 1px solid color-mix(in srgb, var(--room-accent) 55%, #334455); }
-  .floor-room[aria-current] { background: #2a3e44; }
   .era-scene, .room-content, .exhibit-reading { grid-template-columns: minmax(0, 1fr); }
   .era-scene .museum-art { min-height: 0; }
   .era-scene .museum-art :is(img, svg) { aspect-ratio: 15 / 9; }
@@ -139,7 +121,7 @@
   z-index:2;
   inset:auto 1rem 1rem auto;
   background:#152030;
-  color:#f8f5e9;
+  color:#f1f5ff;
 }
 .exhibit-sources { margin-block:1rem; }
 .exhibit-sources ul { padding-inline-start:1.3rem; }

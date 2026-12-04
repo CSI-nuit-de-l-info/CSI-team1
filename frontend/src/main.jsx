@@ -9,10 +9,10 @@ import { ThemeToggle } from './ThemeToggle.jsx';
 import { useMission } from './mission/useMission.js';
 import { stages } from './mission/missionState.js';
 import { MissionNavigation, NamibMission, SurfMission } from './mission/Mission.jsx';
-import { museumRooms, roomKeywords } from './museumRooms.js';
+import { roomKeywords } from './museumRooms.js';
 import { labels } from './museum/art.js';
 import { MuseumLink, ExhibitLink } from './museum/Links.jsx';
-import { MuseumMap, RoomIcon } from './museum/MuseumMap.jsx';
+import { MuseumMap } from './museum/MuseumMap.jsx';
 import { TimeWarp } from './museum/TimeWarp.jsx';
 import { Chronicle, FutureLabs, JourneyRail, MuseumGalleries, scrollToSection, useReveal } from './museum/Journey.jsx';
 
@@ -37,6 +37,8 @@ import './account/account.css';
 import './museum/timetravel.css';
 import './museum/journey.css';
 import './theme/refine.css';
+import './theme/art-direction.css';
+import './museum/museum-plan.css';
 
 const filters = [['all', 'Toutes les salles'], ['archive', 'Archives'], ['challenge', 'Défis'], ['fiction', 'Fictions']];
 const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
@@ -230,7 +232,7 @@ function App() {
     <header className="bar museum-bar">
       <MuseumLink className="brand" route={{ page: 'home' }} navigate={navigate}><span aria-hidden="true">✳</span> HORIZON <strong>2046</strong></MuseumLink>
       <nav aria-label="Navigation principale">{[
-        ['timeline', 'Traversée'], ['map', 'Plan du musée'], ['catalogue', 'Catalogue'], ['passport', 'Passeport'],
+        ['timeline', 'Traversée'], ['map', <>Plan<span className="nav-extra"> du musée</span></>], ['catalogue', 'Catalogue'], ['passport', 'Passeport'],
       ].map(([page, name]) => <MuseumLink key={page} route={{ page }} navigate={navigate} aria-current={route.page === page ? 'page' : undefined}
         data-progress={page === 'passport' && exhibits.length ? visitedCount + '/' + exhibits.length : undefined}
         aria-description={page === 'passport' && exhibits.length ? visitedCount + ' expositions visitées sur ' + exhibits.length : undefined}>{name}</MuseumLink>)}</nav>
@@ -263,24 +265,16 @@ function App() {
         }} />}
         <div hidden={!atHome}>
           <section className="hero museum-entrance" id="entree" aria-labelledby="hero-title">
-            <EntranceDepth navigate={navigate} />
-            <div className="wrap"><p className="eyebrow">Horizon 2046 · Musée des réussites humaines</p>
+            <EntranceDepth navigate={navigate} exhibits={exhibits} />
+            <div className="wrap"><p className="eyebrow">Musée des réussites humaines · 2006–2046</p>
               {visitor && <p className="hero-welcome">Bon retour, <strong>{visitor}</strong>. {mission.progress.completed.length || passport.visited.length
                 ? 'Votre visite reprend là où vous l’aviez laissée.' : 'Votre carnet de visiteur est prêt.'}</p>}
               <h1 id="hero-title" tabIndex="-1">De retour<br />du <em>futur.</em></h1>
               <p className="lede">Vos souvenirs de 2046 s’effacent. Retraversez quarante ans de réussites humaines, expérimentez les inventions du futur et décidez de ce que l’atlas publiera.</p>
-              <div className="hero-actions flex flex-wrap items-center gap-2.5 min-[381px]:gap-3.5">
-                <button type="button" className="primary" onClick={() => mission.visit(mission.state.stage)}>{missionLabel}</button>
-                <a href="#traversee" className="outline-link" onClick={event => { event.preventDefault(); scrollToSection('traversee'); }}>Explorer librement</a>
-                <MuseumLink route={{ page: 'timeline' }} navigate={navigate} className="outline-link portal-equivalent">Traverser le temps</MuseumLink>
+              <div className="hero-actions flex flex-wrap items-center gap-3">
+                <button type="button" className="hero-mission" onClick={() => mission.visit(mission.state.stage)}>{missionLabel}</button>
+                <span className="hero-hint">ou franchissez le portail pour entrer dans le musée et ses six salles</span>
               </div>
-              <nav className="hero-rooms" aria-label="Accès direct aux salles">
-                <p className="hero-rooms-label">Entrer directement dans une salle</p>
-                {museumRooms.map(room => <a key={room.id} href={'#salles'} style={{ '--room-accent': room.accent }}
-                  onClick={event => { event.preventDefault(); enterRoom(room.id); }}>
-                  <RoomIcon name={room.icon} /><span>{room.title}</span>
-                </a>)}
-              </nav>
             </div>
             <p className="image-credit"><a href="https://esawebb.org/images/weic2205a/">Nébuleuse de la Carène</a> · NASA, ESA, CSA, and STScI</p>
           </section>

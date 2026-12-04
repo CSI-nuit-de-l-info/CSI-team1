@@ -1,0 +1,226 @@
+/* Horizon 2046 — art direction layer (loaded last).
+   One calm system on top of the tokens in styles.css: editorial type,
+   restrained surfaces, luminous effects reserved for the vortex and room
+   entrances, and motion that always follows the duration tokens. */
+
+/* ---------- Typography ----------
+   Serif for cinematic and exhibition titles; sans-serif for everything the
+   visitor reads or operates. No text below 12px. */
+:root { --fs-body: .875rem; --fs-small: .8rem; --fs-eyebrow: .75rem; --fs-button: .8rem; }
+body { font-family: var(--font-ui); font-size: var(--fs-body); }
+h1, h2, .gallery-door-title, .gallery-room-head h3, .lab-card-copy h3, .era-year, .inline-exhibit-year { font-family: var(--font-display); }
+h3 { font: 650 var(--fs-h3)/1.3 var(--font-ui); letter-spacing: -.005em; }
+h4 { font-family: var(--font-ui); }
+.gallery-door-title, .gallery-room-head h3, .lab-card-copy h3 { font-weight: 400; letter-spacing: -.02em; }
+.lab-card-copy h3 { font-size: clamp(1.1rem, 1.5vw, 1.3rem); }
+.inline-exhibit-label { grid-template-columns: 1fr auto; align-items: center; }
+.inline-exhibit-label strong { font-size: var(--fs-small); font-weight: 600; }
+
+/* Labels: sentence case, no wide tracking, one quiet colour. */
+.eyebrow, .chapter-heading .eyebrow, .inline-exhibit-status, .gallery-door-theme, .lab-card-year, .time-warp-label,
+.inline-exhibit-body .exhibit-sources h3, .hero-rooms-label {
+  text-transform: none; letter-spacing: .01em; font-weight: 650; font-size: var(--fs-eyebrow);
+}
+.eyebrow, .chapter-heading .eyebrow { color: var(--metal-text); }
+.inline-exhibit-status { font-weight: 550; }
+.labs .chapter-heading .eyebrow { color: var(--tone-fiction); }
+.archives-head .eyebrow { color: var(--tone-archive); }
+.hero .eyebrow { color: #d9c49b; }
+.brand { letter-spacing: .1em; }
+
+/* ---------- Surfaces: flat, alternating, no ambient glows ---------- */
+.chronicle, .heritage, .coast-section, [data-theme] .coast-section { background: var(--bg); }
+.galleries, .workshops, .timeline, .investigation, [data-theme] .workshops, [data-theme] .timeline, [data-theme] .investigation { background: var(--surface-2); }
+.labs { background: #0c1426; }
+.journey-chapter + .journey-chapter, .coast-section, .workshops, .investigation { border-top: 1px solid var(--line); border-bottom: 0; }
+.heritage { text-align: left; }
+.heritage .chapter-heading { margin-inline: 0; }
+#exhibit-context { background: var(--surface-2); }
+
+/* Fewer glows, no frosted glass: effects are kept for the vortex and doors. */
+.chronicle-node { box-shadow: 0 0 0 4px var(--bg); }
+.chronicle-line::before { background: var(--line); }
+.gallery-door-art { box-shadow: none; backdrop-filter: none; background: #070b16b3; }
+.journey-rail ol { backdrop-filter: none; background: var(--surface); box-shadow: var(--shadow-sm); }
+.time-warp-readout { backdrop-filter: none; background: #070b16e6; }
+.time-warp-year { text-shadow: none; }
+.account-visual li::before { box-shadow: none; }
+.lab-card:hover { box-shadow: var(--shadow-lg); }
+.inline-exhibit[open] { box-shadow: var(--shadow-sm); }
+.card-art::before { opacity: .5; }
+
+/* ---------- Controls ---------- */
+button, .primary, .outline-link, .account-button, .museum-bar nav a, .inline-exhibit, .gallery-door, .lab-card {
+  transition-duration: var(--dur-feedback); transition-timing-function: var(--ease-standard);
+}
+:focus-visible { outline-width: 2px; outline-offset: 3px; }
+.museum-bar nav a { padding-block: .25rem; border-bottom: 2px solid transparent; }
+.museum-bar nav a:hover { text-decoration: none; color: var(--text); }
+.museum-bar nav a[aria-current] { color: var(--text); border-bottom-color: var(--accent); }
+
+/* ---------- Hero: one focal point, the vortex ---------- */
+.hero-actions { margin-top: 1.5rem; }
+.hero-mission { border-color: #f1f5ff66; background: #070b1699; color: #f1f5ff; }
+.hero-mission:hover:enabled { border-color: var(--accent); }
+.hero-hint { max-width: 22rem; color: #c2cee2; font-size: var(--fs-small); }
+.portal-entry span:last-child { background: #070b16e6; border-color: #78b9ff99; }
+.portal-entry-icon { background: var(--accent); color: var(--ink); border: 0; box-shadow: 0 0 0 6px #78b9ff26; }
+.portal-entry-icon svg { display: block; }
+.portal-entry:hover .portal-entry-icon, .portal-entry:focus-visible .portal-entry-icon { background: #a9d2ff; box-shadow: 0 0 0 9px #78b9ff33; }
+@media (prefers-reduced-motion: no-preference) {
+  .portal-entry-icon { transition: box-shadow var(--dur-reveal) var(--ease-out), background-color var(--dur-feedback) ease; }
+}
+/* The temporal clock replaces the vortex in the same footprint (the former
+   660×470 portal box); the square instrument is centred in it and the whole
+   clock is the gateway. The entry control sits in the clock's open lower arc. */
+.entrance-portal { aspect-ratio: 660 / 470; display: grid; place-items: center; }
+.entrance-portal .entrance-clock { height: 100%; aspect-ratio: 1; pointer-events: auto; cursor: pointer; border-radius: 50%; }
+.entrance-clock .temporal-clock, .entrance-clock .temporal-clock.is-compact { width: 100%; }
+@media (max-width: 900px) {
+  /* Stacked hero: the entry control hangs from the clock's open lower arc, clear of the readout. */
+  .museum-entrance .entrance-portal { margin-block-end: 2.5rem; }
+  .museum-entrance .portal-entry { margin-block-end: -.25rem; }
+}
+@media (min-width: 901px) {
+  .museum-entrance .portal-entry { inset-inline-end: calc(2% + min(22%, 20rem)); top: calc(49% + min(10.5vw, 9.5rem));
+    transform: translate(calc(50% + var(--px, 0px)), calc(-50% + var(--py, 0px))); }
+}
+@media (max-width: 900px) { .hero-hint { display: none; } }
+
+/* ---------- Vortex crossing ----------
+   html[data-vortex] lasts for the dive (full the first time, quick after);
+   html[data-vortex-arrive] for the short arrival in the atrium. */
+.vortex-veil { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #f1f5ff 0%, #78b9ff 22%, #1b3a66 55%, #070b16 80%); }
+.vortex-skip { position: fixed; z-index: 61; right: 1.5rem; bottom: 1.5rem; background: #070b16cc; color: #f1f5ff; border-color: #f1f5ff66; }
+html[data-vortex] { --dive: var(--dur-vortex); }
+html[data-vortex="quick"] { --dive: 480ms; }
+html[data-vortex] .entrance-portal .entrance-clock { transform-origin: 50% 50%; animation: vortex-dive var(--dive) var(--ease-in) forwards; }
+html[data-vortex] .museum-entrance .wrap { animation: vortex-text calc(var(--dive) * .45) var(--ease-in) forwards; }
+html[data-vortex] .museum-entrance .hero-sky { animation: vortex-sky var(--dive) var(--ease-in) forwards; }
+html[data-vortex] .portal-entry { opacity: 0; transition: opacity var(--dur-feedback) ease; }
+.vortex-veil[data-phase="dive"] { animation: vortex-veil-in var(--dive, 1200ms) linear forwards; }
+.vortex-veil[data-mode="quick"][data-phase="dive"] { animation-duration: 480ms; }
+.vortex-veil[data-phase="arrive"] { opacity: 1; animation: vortex-veil-out 420ms var(--ease-out) forwards; }
+html[data-vortex-arrive] .galleries .wrap { animation: vortex-arrive 420ms var(--ease-out) both; }
+@keyframes vortex-dive {
+  0% { transform: none; opacity: 1; }
+  55% { transform: scale(2.2) rotate(40deg); opacity: 1; }
+  100% { transform: scale(7) rotate(95deg); opacity: .2; }
+}
+@keyframes vortex-text { to { opacity: 0; transform: translateX(-1.5rem); } }
+@keyframes vortex-sky { to { transform: scale(1.18); filter: blur(4px) brightness(1.2); } }
+@keyframes vortex-veil-in { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes vortex-veil-out { to { opacity: 0; } }
+@keyframes vortex-arrive { from { opacity: 0; transform: scale(1.03); } }
+
+/* ---------- Atrium: room entrances with their projects ----------
+   Same layout on every device: the illuminated entrance, then its projects.
+   Hover or keyboard focus lights the whole entrance; nothing pops over
+   other controls, so nothing can close by accident. */
+.gallery-entry { display: grid; grid-template-rows: auto 1fr; border-radius: var(--radius-card); isolation: isolate;
+  transition: transform var(--dur-scene) var(--ease-out), box-shadow var(--dur-scene) var(--ease-out); }
+.gallery-entry > .gallery-door { min-height: 12.5rem; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: transparent; }
+.gallery-projects { display: grid; align-content: start; gap: .25rem; margin: 0; padding: .5rem; list-style: none;
+  border: 1px solid #ffffff1f; border-top: 0; border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: #131d25; color-scheme: dark; --focus-ring: #ffb56b; transition: border-color var(--dur-reveal) var(--ease-standard); }
+.gallery-project { display: grid; grid-template-columns: 3rem auto 1fr auto; align-items: center; gap: .6rem; min-height: 2.6rem; padding: .25rem .5rem .25rem .25rem;
+  border: 1px solid transparent; border-radius: var(--radius-md); color: #f1f5ff; text-decoration: none;
+  transition: border-color var(--dur-feedback) var(--ease-standard), background-color var(--dur-feedback) var(--ease-standard); }
+.gallery-project:hover, .gallery-project:focus-visible { border-color: color-mix(in srgb, var(--room-accent) 70%, transparent); background: color-mix(in srgb, var(--room-accent) 14%, #111b30); color: #f1f5ff; }
+.gallery-project-thumb { display: grid; place-items: center; width: 3rem; height: 2.15rem; overflow: hidden; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--room-accent) 20%, #070b16); color: var(--room-accent); }
+.gallery-project-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: .8; transition: opacity var(--dur-reveal) var(--ease-standard), transform var(--dur-reveal) var(--ease-out); }
+.gallery-project:hover img, .gallery-project:focus-visible img { opacity: 1; transform: scale(1.06); }
+.gallery-project-thumb svg { width: 1.05rem; height: 1.05rem; }
+.gallery-project-year { font: 400 .95rem/1 var(--font-display); color: var(--room-accent); font-variant-numeric: tabular-nums; }
+.gallery-project-title { font-size: var(--fs-small); font-weight: 600; line-height: 1.25; }
+.gallery-project-seen { font-size: .72rem; color: #a6b6d0; }
+.gallery-door:hover:enabled, .gallery-door[aria-expanded="true"] { transform: none; box-shadow: none; }
+.gallery-entry:hover .gallery-door, .gallery-entry:focus-within .gallery-door, .gallery-entry[data-open] .gallery-door,
+.gallery-entry:hover .gallery-projects, .gallery-entry:focus-within .gallery-projects, .gallery-entry[data-open] .gallery-projects { border-color: color-mix(in srgb, var(--room-accent) 75%, transparent); }
+.gallery-entry:hover .gallery-door::before, .gallery-entry:focus-within .gallery-door::before { transform: scale(1.05); opacity: .72; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gallery-entry:hover, .gallery-entry:focus-within { transform: perspective(900px) translateY(-3px) rotateX(1.2deg); box-shadow: 0 22px 44px -30px color-mix(in srgb, var(--room-accent) 55%, #000); }
+}
+.gallery-door-meter span, .gallery-door-meter { transition-duration: var(--dur-scene); }
+
+/* ---------- Future labs follow the theme ---------- */
+.lab-card-copy > p { color: var(--muted); }
+[data-theme="light"] .labs { color-scheme: light; color: var(--text); background: var(--surface-2);
+  --text: #142136; --muted: #485a73; --surface: #ffffff; --bg: #f2f4f8; --line: #c7d1df; --accent: #215ea8; --ink: #fff;
+  --focus-ring: #215ea8; --tone-fiction: #6c347f; }
+[data-theme="light"] .lab-card { background: var(--surface); border-color: var(--line); }
+[data-theme="light"] .lab-card .inline-exhibit { background: var(--bg); }
+[data-theme="light"] .lab-card-year span { background: #6c347f1a; color: #6c347f; }
+
+/* ---------- Motion tokens applied ---------- */
+[data-reveal][data-revealed] { transition-duration: var(--dur-chapter); transition-timing-function: var(--ease-out); }
+[data-reveal][data-hidden] { transform: translateY(14px); }
+.gallery-room { animation-duration: var(--dur-scene); }
+.inline-exhibit[open] .inline-exhibit-body { animation-duration: var(--dur-reveal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vortex-veil, .vortex-skip { display: none; }
+  .gallery-entry, .gallery-project img { transition: none; }
+}
+@media print { .vortex-veil, .vortex-skip { display: none; } }
+
+/* ---------- Phones ----------
+   One compact header (two short rows), single-line navigation, horizontal
+   strips instead of tall stacked lists, and text that never exceeds the
+   body size. Touch targets stay ≥ 40px. */
+.investigation-grid > div { font-size: var(--fs-body); }
+.museum-chapters { gap: .4rem; }
+.museum-chapters a { min-height: 2.5rem; padding: .25rem .7rem; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; white-space: nowrap; }
+.museum-chapters a[aria-current] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+@media (max-width: 620px) {
+  .museum-bar { row-gap: .35rem; padding-block: .45rem 0; }
+  .museum-bar .brand { font-size: .74rem; letter-spacing: .08em; }
+  .museum-bar .header-actions { gap: .3rem; }
+  .museum-bar .header-actions > button, .museum-bar .header-actions .theme-toggle, .museum-bar .account-button {
+    min-height: 44px; min-width: 44px; padding: .25rem .5rem; font-size: .72rem; border-radius: var(--radius-md); }
+  .museum-bar .header-actions .theme-toggle { font-size: 0; }
+  .museum-bar nav { grid-template-columns: repeat(4, auto); justify-content: space-between; column-gap: .25rem; }
+  .museum-bar nav a { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 44px; min-width: 44px; padding: 0 .2rem; font-size: .8rem; white-space: nowrap;
+    background: none; border-bottom: 2px solid transparent; }
+  .museum-bar nav a[aria-current] { background: none; border-bottom-color: var(--accent); }
+  .museum-bar nav a[data-progress]::after { margin-left: 0; padding: 0 .35rem; font-size: .62rem; }
+  .museum-section { padding-block: 1.25rem 2rem; }
+  .museum-heading { margin-bottom: 1rem; }
+  .card-art { min-height: 4.25rem; padding: .75rem 1rem; font-size: 1.9rem; }
+  .card-content { padding: 1rem; }
+  .filters { gap: .4rem; }
+  .filters button { min-height: 40px; }
+
+  /* Exhibition: other projects of the room as one swipeable row */
+  .exhibit-view .exhibit-switcher { display: grid; gap: .35rem; }
+  .exhibit-view .exhibit-switcher ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem; scroll-snap-type: x proximity; }
+  .exhibit-switcher ul::-webkit-scrollbar { display: none; }
+  .exhibit-view .exhibit-switcher li { flex: none; scroll-snap-align: start; }
+  .exhibit-view .exhibit-switcher a { white-space: nowrap; min-height: 40px; }
+
+  /* Timeline chapters as one swipeable row */
+  .museum-chapters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding: 0 1rem .2rem; }
+  .museum-chapters::-webkit-scrollbar { display: none; }
+  .museum-chapters a { flex: none; font-size: .8rem; }
+
+  .hero .wrap { padding-block: 1.75rem .25rem; }
+  .hero .lede { font-size: .9rem; margin-block: 1rem 1.25rem; }
+  .entrance-portal { width: min(70%, 16rem); }
+  .museum-entrance > .image-credit { font-size: .7rem; }
+  .chapter-heading p:not(.eyebrow) { font-size: var(--fs-body); }
+  .journey-chapter { padding-block: 2.5rem; }
+}
+.nav-extra { white-space: pre; }
+@media (max-width: 420px) {
+  .nav-extra { display: none; }
+}
+/* Tablets: logo and actions on one row, navigation on its own row. */
+@media (min-width: 621px) and (max-width: 960px) {
+  .museum-bar { row-gap: .4rem; padding-bottom: 0; }
+  .museum-bar .header-actions { margin-left: auto; }
+  .museum-bar nav { order: 3; width: 100%; gap: 1.5rem; padding-top: .15rem; border-top: 1px solid var(--line); }
+  .museum-bar nav a { display: inline-flex; align-items: center; min-height: 44px; }
+}

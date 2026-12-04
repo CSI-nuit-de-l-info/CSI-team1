@@ -14,27 +14,27 @@
   width: min(1320px, calc(100% - 3rem)); margin: 1.5rem auto 3rem; border: 1px solid var(--line); border-radius: 1.25rem;
   overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lg); }
 .account-visual { position: relative; isolation: isolate; display: flex; align-items: flex-end; padding: clamp(1.5rem, 4vw, 3.25rem);
-  color-scheme: dark; color: #f4f2ec; overflow: hidden;
-  background: linear-gradient(180deg, #0a0d14 0%, #0a0d1433 38%, #0a0d14e6 100%), var(--account-art) center 40% / cover, #0a0d14; }
+  color-scheme: dark; color: #f1f5ff; overflow: hidden;
+  background: linear-gradient(180deg, #070b16 0%, #070b1633 38%, #070b16e6 100%), var(--account-art) center 40% / cover, #070b16; }
 .account-visual::after { content: ''; position: absolute; inset: 0; z-index: -1;
-  background: radial-gradient(circle at 62% 34%, #cfeb9b2e, transparent 42%); }
+  background: radial-gradient(circle at 62% 34%, #78b9ff2e, transparent 42%); }
 .account-portal { position: absolute; top: 12%; right: 10%; width: min(46%, 20rem); aspect-ratio: 1; z-index: -1; }
-.account-portal span { position: absolute; inset: 0; border-radius: 50%; border: 1px solid #cfeb9b8c;
-  box-shadow: 0 0 2.5rem #cfeb9b26, inset 0 0 2rem #cfeb9b1a; animation: account-orbit 14s linear infinite; }
+.account-portal span { position: absolute; inset: 0; border-radius: 50%; border: 1px solid #78b9ff8c;
+  box-shadow: 0 0 2.5rem #78b9ff26, inset 0 0 2rem #78b9ff1a; animation: account-orbit 14s linear infinite; }
 .account-portal span:nth-child(2) { inset: 12%; border-color: #a8e6ff73; animation-duration: 10s; animation-direction: reverse; border-style: dashed; }
-.account-portal span:nth-child(3) { inset: 26%; border-color: #cfeb9ba6; animation-duration: 7s; }
-.account-portal span:nth-child(4) { inset: 41%; border: 0; background: radial-gradient(circle, #f4ffd9 0%, #cfeb9b66 35%, transparent 70%);
+.account-portal span:nth-child(3) { inset: 26%; border-color: #78b9ffa6; animation-duration: 7s; }
+.account-portal span:nth-child(4) { inset: 41%; border: 0; background: radial-gradient(circle, #f1f5ff 0%, #78b9ff66 35%, transparent 70%);
   animation: account-pulse 3.8s ease-in-out infinite; }
 @keyframes account-orbit { to { transform: rotate(1turn); } }
 @keyframes account-pulse { 50% { transform: scale(1.18); opacity: .7; } }
 .account-visual-copy { max-width: 30rem; }
 .account-visual-brand { margin: 0 0 1.25rem; font-weight: 800; letter-spacing: .2em; font-size: .85rem; }
-.account-visual-brand strong { color: #cfeb9b; }
+.account-visual-brand strong { color: #78b9ff; }
 .account-visual-quote { margin: 0 0 1.5rem; font: 400 clamp(2rem, 3.6vw, 3.2rem)/1.04 Georgia, serif; letter-spacing: -.04em; }
-.account-visual-quote em { color: #cfeb9b; }
-.account-visual ul { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; color: #d6dbe3; }
+.account-visual-quote em { color: #78b9ff; }
+.account-visual ul { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; color: #c2cee2; }
 .account-visual li { display: flex; gap: .65rem; align-items: baseline; }
-.account-visual li::before { content: ''; flex: none; width: .45rem; height: .45rem; border-radius: 50%; background: #cfeb9b; box-shadow: 0 0 .6rem #cfeb9b; transform: translateY(-.1rem); }
+.account-visual li::before { content: ''; flex: none; width: .45rem; height: .45rem; border-radius: 50%; background: #78b9ff; box-shadow: 0 0 .6rem #78b9ff; transform: translateY(-.1rem); }
 
 .account-panel { display: flex; flex-direction: column; justify-content: center; padding: clamp(1.5rem, 5vw, 4rem); }
 .account-panel > * { width: 100%; max-width: 27rem; }

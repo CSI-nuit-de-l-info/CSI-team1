@@ -1,21 +1,85 @@
-import React from 'react';
-import { MuseumLink } from './Links.jsx';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { readStorage, saveStorage } from '../../museum.js';
+import { exhibitsGuide } from './art.js';
+import { routeHref } from './navigation.js';
+import { TemporalClock } from './TemporalClock.jsx';
 
-const rings = [
-  [286, 245, 42, 53, .48], [302, 238, 67, 84, .57],
-  [317, 231, 102, 127, .73], [330, 224, 147, 178, 1],
-];
+const seenKey = 'horizon2046-vortex-seen';
+// The first crossing is the cinematic one; later crossings are brief.
+const FULL_MS = 1200;
+const QUICK_MS = 480;
+const ARRIVAL_MS = 420;
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const sparks = Array.from({ length: 44 }, (_, index) => {
-  const angle = index * 2.39996;
-  const distance = 37 + index * 4.45;
-  return [318 + Math.cos(angle) * distance * 1.36, 226 + Math.sin(angle) * distance, index % 7 === 0 ? 2 : .83];
-});
 
-export function EntranceDepth({ navigate }) {
+// Shown while the catalogue is loading or offline, so the gateway keeps its place.
+const fallbackStops = [2006, 2016, 2026, 2036, 2046].map(year => ({ id: 'y' + year, year, title: '', kind: year > 2026 ? 'fiction' : 'archive' }));
+
+export function EntranceDepth({ navigate, exhibits = [] }) {
+  const [dive, setDive] = useState(null);
+  const finish = useRef(null);
+
+  // Vortex → museum plan. Skippable (click, Escape, Enter, Space, the Skip button),
+  // never replayed at full length, and instant when motion is reduced.
+  function enter(event) {
+    event.preventDefault();
+    if (dive) { finish.current?.(); return; }
+    // Arrive inside the museum itself: the plan with its six rooms, no
+    // intermediate page and no further click.
+    const land = () => {
+      flushSync(() => navigate(routeHref({ page: 'map' }), { keepPosition: true }));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.getElementById('map-title')?.focus({ preventScroll: true });
+    };
+    if (reduced()) { land(); return; }
+    const full = !readStorage(seenKey, false);
+    saveStorage(seenKey, true);
+    setDive({ mode: full ? 'full' : 'quick', phase: 'dive' });
+    document.documentElement.dataset.vortex = full ? 'full' : 'quick';
+    let done = false;
+    const timers = [];
+    const cleanup = () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onPointer, true);
+    };
+    finish.current = () => {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      cleanup();
+      land();
+      delete document.documentElement.dataset.vortex;
+      document.documentElement.dataset.vortexArrive = '';
+      setDive(previous => previous && { ...previous, phase: 'arrive' });
+      timers.push(setTimeout(() => {
+        delete document.documentElement.dataset.vortexArrive;
+        setDive(null);
+      }, ARRIVAL_MS));
+    };
+    function onKey(keyEvent) {
+      if (['Escape', 'Enter', ' '].includes(keyEvent.key)) { keyEvent.preventDefault(); finish.current(); }
+    }
+    function onPointer() { finish.current(); }
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onPointer, true);
+    timers.push(setTimeout(() => finish.current(), full ? FULL_MS : QUICK_MS));
+  }
+  useEffect(() => () => {
+    delete document.documentElement.dataset.vortex;
+    delete document.documentElement.dataset.vortexArrive;
+  }, []);
+
+  const stops = useMemo(() => exhibits.length ? exhibits.map(exhibit => ({
+    id: exhibit.id, year: exhibit.year, kind: exhibit.kind,
+    title: exhibitsGuide[exhibit.id]?.milestone ?? exhibit.title,
+  })) : fallbackStops, [exhibits]);
+  // The instrument rests on the latest dated destination of the collection.
+  const resting = stops.reduce((latest, stop) => !latest || stop.year > latest.year ? stop : latest, null);
+
   function drift(event) {
     if (event.pointerType !== 'mouse' || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-    const scene = event.currentTarget.parentElement;
+    const scene = event.currentTarget.closest('.museum-entrance');
     const bounds = scene.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - .5;
     const y = (event.clientY - bounds.top) / bounds.height - .5;
@@ -26,58 +90,20 @@ export function EntranceDepth({ navigate }) {
   return <>
     <div className="entrance-backdrop" aria-hidden="true"><div className="hero-sky" /></div>
     <div className="entrance-pointer" aria-hidden="true" onPointerMove={drift} />
+    {/* The temporal clock is the gateway's visual: the whole instrument enters
+        the museum on click. It is decorative for assistive technology; the
+        "Entrer dans le musée" link below is the accessible, keyboard control. */}
     <div className="entrance-portal" aria-hidden="true">
-      <svg viewBox="0 0 660 470" fill="none">
-        <defs>
-          <radialGradient id="portal-air">
-            <stop stopColor="#111d34" stopOpacity=".98"/>
-            <stop offset=".34" stopColor="#314467" stopOpacity=".94"/>
-            <stop offset=".55" stopColor="#5fa8ba" stopOpacity=".36"/>
-            <stop offset=".75" stopColor="#669ca7" stopOpacity=".13"/>
-            <stop offset="1" stopColor="#627895" stopOpacity="0"/>
-          </radialGradient>
-          <radialGradient id="portal-core">
-            <stop stopColor="#f7ffe1"/>
-            <stop offset=".15" stopColor="#d4f9cc" stopOpacity=".8"/>
-            <stop offset=".55" stopColor="#76d7ce" stopOpacity=".26"/>
-            <stop offset="1" stopColor="#76d7ce" stopOpacity="0"/>
-          </radialGradient>
-          <linearGradient id="portal-metal" x1="0" x2="1" y2="1">
-            <stop stopColor="#4e738a"/>
-            <stop offset=".3" stopColor="#e5f8bf"/>
-            <stop offset=".53" stopColor="#4b7d8e"/>
-            <stop offset=".78" stopColor="#152124"/>
-            <stop offset="1" stopColor="#f7be83"/>
-          </linearGradient>
-          <linearGradient id="portal-light" x1="0" x2="1" y2="1">
-            <stop stopColor="#fbe2ad"/>
-            <stop offset=".23" stopColor="#fbffc7"/>
-            <stop offset=".5" stopColor="#8de3cb"/>
-            <stop offset=".74" stopColor="#3e6d90"/>
-            <stop offset="1" stopColor="#ffd294"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="328" cy="228" rx="315" ry="220" fill="url(#portal-air)"/>
-        <g fill="#e7facf">{sparks.map(([x,y,r], index) =>
-          <circle key={index} cx={x} cy={y} r={r} opacity={index % 3 === 0 ? .74 : .29}/>)}</g>
-        <g stroke="#ace8ce" strokeOpacity=".2">
-          <path d="M222 77 271 198m142-129-92 127m164 134-170-70M247 404l33-131M172 270l82-20M489 173l-164 57"/>
-          <path d="M201 130 270 216m192 134-135-79M358 407l-61-124M497 238l-164 12"/>
-        </g>
-        <ellipse cx="283" cy="244" rx="72" ry="86" fill="url(#portal-core)"/>
-        {rings.map(([x,y,rx,ry,opacity]) => <g key={rx} transform={`rotate(20 ${x} ${y})`} opacity={opacity}>
-          <ellipse cx={x+8} cy={y+4} rx={rx} ry={ry} stroke="#142633" strokeWidth="15"/>
-          <ellipse cx={x+4} cy={y+2} rx={rx} ry={ry} stroke="url(#portal-metal)" strokeWidth="13"/>
-          <ellipse cx={x} cy={y} rx={rx} ry={ry} stroke="#a8fbcb" strokeOpacity=".24" strokeWidth="21"/>
-          <ellipse cx={x} cy={y} rx={rx} ry={ry} stroke="url(#portal-light)" strokeWidth="5"/>
-          <ellipse cx={x-2} cy={y-2} rx={rx+1} ry={ry+1} stroke="#ecffe0" strokeOpacity=".77" strokeWidth="1.2"/>
-        </g>)}
-        <path d="M202 109c46-62 110-80 169-70M473 269c-17 65-63 118-110 140" stroke="#efffce" strokeWidth="2" strokeLinecap="round" opacity=".8"/>
-        <path d="M187 359l73-49m164-197 79-52m-45 299 72 37" stroke="#f6deb5" strokeLinecap="round" opacity=".35"/>
-      </svg>
+      <div className="entrance-clock" onClick={enter} onPointerMove={drift}>
+        <TemporalClock compact interactive={false} stops={stops} currentId={resting?.id} />
+      </div>
     </div>
-    <MuseumLink className="portal-entry" route={{ page: 'timeline' }} navigate={navigate} onPointerMove={drift}>
-      <span className="portal-entry-icon" aria-hidden="true">↗</span><span>Entrer dans le portail</span>
-    </MuseumLink>
+    <a className="portal-entry" href="/?view=map" onClick={enter} onPointerMove={drift}>
+      <span className="portal-entry-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </span><span>Entrer dans le musée</span>
+    </a>
+    {dive && <div className="vortex-veil" data-phase={dive.phase} data-mode={dive.mode} aria-hidden="true" />}
+    {dive?.mode === 'full' && dive.phase === 'dive' && <button type="button" className="vortex-skip" onClick={() => finish.current?.()}>Passer l’entrée</button>}
   </>;
 }

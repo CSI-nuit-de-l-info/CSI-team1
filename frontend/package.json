@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test tests/museumClient.test.js tests/mission.test.js tests/device.test.js tests/atlas.test.js tests/navigation.test.js tests/account.test.js",
+    "test": "node --test tests/museumClient.test.js tests/mission.test.js tests/device.test.js tests/atlas.test.js tests/navigation.test.js tests/account.test.js tests/temporal.test.js",
     "test:browser": "node tests/museum-browser.cjs"
   },
   "dependencies": {
