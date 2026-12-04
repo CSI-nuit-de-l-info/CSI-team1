@@ -1,0 +1,221 @@
+/* Coast laboratory — scene M6 "Instrument state".
+   Loaded before styles.css (CoastLab is imported first in main.jsx), so every
+   rule is scoped under .coast-section to take precedence over the legacy rules.
+   The viewport and the cutaway plate stay dark media in both themes; the control
+   and readout panels follow the theme surface tokens. */
+
+/* ---- Viewport ---------------------------------------------------------- */
+.coast-section .coast-layout { gap: 1.25rem; }
+.coast-section .coast-display {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.coast-section .coast-viewport-head {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  padding: .6rem .8rem;
+  border-bottom: 1px solid var(--line);
+}
+.coast-section .coast-viewport-mode {
+  font: 600 var(--fs-eyebrow)/1.3 var(--font-body);
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted);
+}
+.coast-section .coast-stage {
+  height: clamp(20rem, 44vw, 34rem);
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 34%, #2A4A74 0%, #15284A 46%, #08101F 86%),
+    #08101F;
+  box-shadow: inset 0 -1px 0 #2A3B5C;
+}
+/* Fine survey grid over the dusk backdrop, beneath the canvas. */
+.coast-section .coast-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(#78B9FF0D 1px, transparent 1px),
+    linear-gradient(90deg, #78B9FF0D 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 78%);
+}
+.coast-section .coast-caption, .coast-section .coast-loading {
+  font: 500 var(--fs-small)/1.35 var(--font-body);
+  color: #F1F5FF;
+  background: #070B16D9;
+  border: 1px solid #2A3B5C;
+  border-radius: var(--radius-control);
+  backdrop-filter: blur(6px);
+}
+.coast-section .coast-caption { border-left: 2px solid #78B9FF; }
+.coast-section .coast-caption[data-weather="storm"] { border-left-color: #FFB56B; }
+.coast-section .coast-camera { padding: .75rem .8rem; gap: .5rem; }
+.coast-section .coast-tip { font-size: var(--fs-small); }
+
+/* ---- Controls panel ---------------------------------------------------- */
+.coast-section .coast-controls {
+  gap: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.coast-section .coast-controls fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: .6rem .8rem .75rem;
+}
+.coast-section .coast-controls legend {
+  font: 650 var(--fs-eyebrow)/1.3 var(--font-body);
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent);
+}
+.coast-section .coast-option {
+  padding: .4rem .5rem; margin-inline: -.5rem;
+  border-radius: var(--radius-control);
+  transition: background-color var(--dur-feedback) var(--ease-out);
+}
+.coast-section .coast-option:has(:checked) { background: var(--accent-soft); }
+.coast-section .coast-option input { accent-color: var(--accent); }
+.coast-section .coast-controls > .coast-summary {
+  padding: .75rem .9rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--surface-3);
+  color: var(--text);
+}
+.coast-section .coast-controls > .coast-summary[data-weather="storm"] { border-left-color: var(--attention); }
+
+/* ---- 2D map fallback --------------------------------------------------- */
+.coast-section .coast-map {
+  border: 1px solid #7185A4;
+  border-radius: var(--radius-card);
+  background: linear-gradient(114deg, #1A2B3F 43%, #3B3A3C 44% 52%, #123A66 53%);
+  box-shadow: 0 0 0 4px #070B1680, 0 24px 48px -28px #000;
+}
+.coast-section .coast-map.storm { background: linear-gradient(114deg, #152233 43%, #2E2C30 44% 52%, #0E2A4C 53%); }
+.coast-section .coast-contours { opacity: .8; }
+.coast-section .coast-contour-land { fill: #2C4A4E; stroke: #78B9FF33; stroke-width: 1; }
+.coast-section .coast-contour-shore { stroke: #FFB56B; stroke-opacity: .45; }
+.coast-section .coast-contour-pier { fill: #8A6E4E; }
+.coast-section .coast-contour-current { stroke: #78B9FF; stroke-opacity: .7; }
+.coast-section .coast-map > span {
+  font: 600 var(--fs-eyebrow)/1.3 var(--font-body);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: #F1F5FF;
+  background: #070B16E6;
+  border: 1px solid #2A3B5C;
+  border-radius: var(--radius-control);
+}
+.coast-section .ocean-map-marker {
+  background: #FFB56B; border-color: #FFB56B; color: #070B16;
+  box-shadow: 0 0 0 4px #FFB56B33;
+}
+
+/* ---- OceanGuard twin --------------------------------------------------- */
+.coast-section .ocean-twin { margin-top: 1.5rem; }
+.coast-section .ocean-readouts { display: grid; gap: .65rem; align-content: start; }
+.coast-section .ocean-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px; margin: 0;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.coast-section .ocean-metrics > div {
+  display: flex; align-items: baseline; justify-content: space-between; gap: .75rem;
+  padding: .55rem .75rem;
+  background: var(--surface-3);
+  border-radius: 0;
+}
+.coast-section .ocean-metrics dt { font-size: var(--fs-small); color: var(--muted); }
+.coast-section .ocean-metrics dd,
+.coast-section .ocean-latest,
+.coast-section .ocean-history table,
+.coast-section .device-status {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.coast-section .ocean-metrics dd { font-weight: 650; color: var(--text); padding-inline: .2rem; border-radius: 3px; }
+.coast-section .ocean-metrics > [data-off="true"] dd { color: var(--st-error); }
+.coast-section .ocean-latest, .coast-section .ocean-history {
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+.coast-section .ocean-latest { border-left: 3px solid var(--st-sim); }
+.coast-section .ocean-latest[data-recent="false"] { border-left-color: var(--attention); }
+.coast-section .ocean-ntu {
+  display: inline-block; padding-inline: .2rem; border-radius: 3px;
+  font-size: 1.5rem; font-weight: 650; letter-spacing: -.01em; color: var(--text);
+}
+.coast-section .ocean-history svg { color: var(--muted); }
+
+/* ---- Cutaway instrument plate (dark in both themes) -------------------- */
+.coast-section .device-cutaway {
+  --attention: #FFB56B;
+  background:
+    radial-gradient(ellipse at 50% 40%, #1B2B46 0%, #0C1426 75%),
+    #0C1426;
+  border: 1px solid #2A3B5C;
+}
+.coast-section .device-cutaway figcaption { font-size: var(--fs-small); color: var(--muted); }
+.coast-section .cut-waterline { stroke: #4C6A92; }
+.coast-section .cut-hull { fill: #13284A; stroke: #4F7FB8; }
+.coast-section .cut-body { fill: #1B3358; stroke: #6F9AD0; }
+.coast-section .cut-edge { stroke: #8FB6E8; stroke-opacity: .7; }
+.coast-section .cut-part { stroke: #78B9FF; transition: stroke var(--dur-feedback) var(--ease-out), fill var(--dur-feedback) var(--ease-out); }
+.coast-section .cut-part .cut-fill, .coast-section .cut-fill.cut-part { fill: #78B9FF2E; }
+.coast-section .cut-glyph { stroke: #CFE4FF; }
+.coast-section .cut-part.is-selected { stroke: #FFB56B; }
+.coast-section .cut-part.is-selected .cut-fill, .coast-section .cut-fill.cut-part.is-selected { fill: #FFB56B40; }
+.coast-section .cut-marker circle { fill: #0C1426; }
+.coast-section .cut-marker text { fill: #78B9FF; stroke: none; font: 600 12px var(--font-body); }
+.coast-section .cut-marker.is-selected circle { fill: #FFB56B33; }
+.coast-section .device-hotspot { background: #0C1426; color: #78B9FF; border-color: #78B9FF; }
+.coast-section .device-hotspot[aria-pressed="true"] {
+  background: #FFB56B; border-color: #FFB56B; color: #070B16;
+  box-shadow: 0 0 0 4px #FFB56B33;
+}
+.coast-section .component-option[aria-pressed="true"] {
+  background: var(--attention); border-color: var(--attention); color: var(--ink);
+}
+.coast-section .device-readout {
+  padding: .75rem .9rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--attention);
+  border-radius: var(--radius-control);
+  background: var(--surface-3);
+}
+.coast-section .device-readout strong {
+  font: 650 var(--fs-eyebrow)/1.3 var(--font-body);
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--attention);
+}
+.coast-section .device-readout p { margin-block: .4rem 0; }
+.coast-section .device-status { font-weight: 650; color: var(--text); padding-inline: .2rem; margin-inline: -.2rem; border-radius: 3px; }
+
+/* ---- M6: emphasise a value when its simulation state changes ----------- */
+/* Elements are re-keyed on the state value they display, so this runs only on change. */
+@keyframes instrument-tick {
+  from { background-color: var(--accent-glow); }
+  to { background-color: transparent; }
+}
+.coast-section .instrument-tick { animation: instrument-tick 160ms var(--ease-out) both; }
+
+/* ---- Light theme: white panels, deep-blue text, soft shadow ------------ */
+:root[data-theme="light"] .coast-section .coast-display,
+:root[data-theme="light"] .coast-section .coast-controls,
+:root[data-theme="light"] .coast-section .ocean-twin {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+:root[data-theme="light"] .coast-section .coast-caption,
+:root[data-theme="light"] .coast-section .coast-map > span { color: #F1F5FF; }
+
+@media (max-width: 550px) { .coast-section .coast-stage { height: 20rem; } }
+@media (max-width: 420px) { .coast-section .ocean-metrics { grid-template-columns: minmax(0, 1fr); } }
+@media (forced-colors: active) {
+  .coast-section .instrument-tick { animation: none; }
+  .coast-section .cut-part.is-selected { stroke: Highlight; }
+}

@@ -60,12 +60,6 @@ export function DeviceTwin({ state, dispatch, mission, part, onPart }) {
     <a href="#maquette">Voir la bouée dans la maquette</a>
     <p>Une bouée à panneau solaire, batterie, capteur optique et liaison radio. Elle mesure la turbidité, une indication de la quantité de particules en suspension. Un relevé peut orienter un prélèvement, mais ne suffit pas à déterminer si l’eau est sûre.</p>
     <DeviceInspection state={state} part={part} onPart={onPart} />
-    <dl className="ocean-metrics">
-      <div><dt>Horloge simulée</dt><dd><time dateTime={timestamp(state.minute)}>{clockLabel(state.minute)}</time></dd></div>
-      <div><dt>Batterie</dt><dd>{(state.battery / 10).toLocaleString('fr')} %</dd></div>
-      <div><dt>Liaison radio</dt><dd>{state.connected ? 'Active' : 'Coupée'}</dd></div>
-      <div><dt>Mode</dt><dd>{mode.label}</dd></div>
-    </dl>
     <div className="ocean-grid">
       <section aria-labelledby="ocean-controls-title">
         <h4 id="ocean-controls-title">Piloter {deviceId}</h4>
@@ -91,10 +85,16 @@ export function DeviceTwin({ state, dispatch, mission, part, onPart }) {
           </button>
         </div>
       </section>
-      <div>
-        <section className="ocean-latest" aria-labelledby="ocean-read-title">
+      <div className="ocean-readouts">
+        <dl className="ocean-metrics">
+          <div><dt>Horloge simulée</dt><dd key={state.minute} className="instrument-tick"><time dateTime={timestamp(state.minute)}>{clockLabel(state.minute)}</time></dd></div>
+          <div><dt>Batterie</dt><dd key={state.battery} className="instrument-tick">{(state.battery / 10).toLocaleString('fr')} %</dd></div>
+          <div data-off={!state.connected}><dt>Liaison radio</dt><dd key={String(state.connected)} className="instrument-tick">{state.connected ? 'Active' : 'Coupée'}</dd></div>
+          <div><dt>Mode</dt><dd key={state.mode} className="instrument-tick">{mode.label}</dd></div>
+        </dl>
+        <section className="ocean-latest" aria-labelledby="ocean-read-title" data-recent={status.recent}>
           <h4 id="ocean-read-title">Dernière lecture reçue</h4>
-          <strong>{status.reading.turbidity} NTU</strong> · {status.recent ? 'Récente pour le scénario actuel' : 'À ne pas utiliser comme lecture actuelle'}
+          <strong key={status.reading.received} className="ocean-ntu instrument-tick">{status.reading.turbidity} NTU</strong> · {status.recent ? 'Récente pour le scénario actuel' : 'À ne pas utiliser comme lecture actuelle'}
           <p>Prélevée à {clockLabel(status.reading.taken)} · reçue à {clockLabel(status.reading.received)} · âge {status.age} min</p>
           <p className="muted">Fenêtre du scénario : {status.freshFor} min · conditions au prélèvement : {status.reading.weather === 'storm' ? 'averse' : 'temps calme'}.</p>
           <div className="ocean-alerts" role="status">

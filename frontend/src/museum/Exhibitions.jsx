@@ -1,11 +1,15 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { museumRooms } from '../museumRooms.js';
 import { exhibitChapter, exhibitsGuide, labels, narrativeChapters } from './art.js';
 import { Artwork } from './Artwork.jsx';
 import { ExhibitLink, MuseumLink } from './Links.jsx';
+import { jumpProfile, prefersReducedMotion } from './motion.js';
 import { adjacent, routeHref } from './navigation.js';
 import { RoomInteraction } from './RoomInteraction.jsx';
+import { TemporalClock } from './TemporalClock.jsx';
 import { WebbAnnotations } from './WebbAnnotations.jsx';
+import './chronosphere.css';
+import './exhibit.css';
 
 const displayBack = { passport: 'Retour au passeport', map: 'Plan du musée', room: 'Retour à la salle', timeline: 'Retour à la traversée', catalogue: 'Retour au catalogue' };
 
@@ -31,15 +35,63 @@ function CuratorialConnection({ exhibit, exhibits, back, navigate }) {
   </aside>;
 }
 
+// Temporal Jump stages, as [stage, duration in ms]. A minor jump (adjacent,
+// short span) is a single short crossfade; a major jump is a staged sequence.
+const MINOR_JUMP = [['shift', 280]];
+const MAJOR_JUMP = [['acquire', 180], ['displace', 370], ['arrive', 300], ['reveal', 350]];
+
+// Presentational choreography for timeline navigation. The content is always
+// the current route's (the scene is keyed by stop); this only decides which
+// stage of the jump is painted. One timer at a time: every new stop, and the
+// unmount, cancels the running chain, so the latest navigation always wins.
+function useTemporalJump(stop) {
+  const [jump, setJump] = useState({ stage: 'idle', direction: 'forward' });
+  const arrived = useRef(stop);
+  const timer = useRef(0);
+
+  // Layout effect: the first stage is set before the new scene is painted.
+  useLayoutEffect(() => {
+    const previous = arrived.current;
+    if (previous.id === stop.id) return undefined;
+    arrived.current = stop;
+    const profile = jumpProfile(previous.year, stop.year, Math.abs(stop.index - previous.index));
+    const direction = profile.direction === 'none'
+      ? (stop.index < previous.index ? 'backward' : 'forward')
+      : profile.direction;
+    if (prefersReducedMotion()) {
+      setJump({ stage: 'idle', direction });
+      return undefined;
+    }
+    const stages = profile.major ? MAJOR_JUMP : MINOR_JUMP;
+    const run = position => {
+      if (position >= stages.length) {
+        timer.current = 0;
+        setJump(state => ({ ...state, stage: 'idle' }));
+        return;
+      }
+      const [stage, duration] = stages[position];
+      setJump({ stage, direction, major: profile.major });
+      timer.current = window.setTimeout(() => run(position + 1), duration);
+    };
+    run(0);
+    return () => {
+      window.clearTimeout(timer.current);
+      timer.current = 0;
+    };
+    // Only a change of stop starts a jump; the stop's year and index are read from it.
+  }, [stop.id]);
+
+  return jump;
+}
+
 export function TimeJourney({ route, navigate, exhibits }) {
   const { current, before, after } = adjacent(exhibits, route.id);
   const step = id => ({ page: 'timeline', id });
   const index = exhibits.indexOf(current);
-  const previous = useRef({ index, direction: 'forward' });
-  const direction = index === previous.current.index
-    ? previous.current.direction
-    : index < previous.current.index ? 'backward' : 'forward';
-  useEffect(() => { previous.current = { index, direction }; }, [index, direction]);
+  const jump = useTemporalJump({ id: current.id, year: current.year, index });
+  const clockStops = exhibits.map(item => ({ id: item.id, year: item.year, title: exhibitsGuide[item.id]?.milestone ?? item.title, kind: item.kind }));
+  const stopHref = useCallback(id => routeHref({ page: 'timeline', id }), []);
+  const selectStop = useCallback(id => navigate(routeHref({ page: 'timeline', id }), { keepPosition: true }), [navigate]);
   const guide = exhibitsGuide[current.id];
   const chapter = exhibitChapter(current.id) ?? narrativeChapters[0];
   const firstHistorical = exhibits.find(item => item.kind !== 'fiction');
@@ -59,19 +111,28 @@ export function TimeJourney({ route, navigate, exhibits }) {
       <button type="button" aria-disabled={!after} onClick={() => after && navigate(routeHref(step(after.id)), { keepPosition: true })}>Suivant<span aria-hidden="true"> →</span></button>
     </div>
     <p className="sr" role="status">{current.year} · {labels[current.kind]} · {current.title}</p>
-    <article key={current.id} className={'era-scene era-' + current.kind + (chapter.id ? ' era-illustrated-future' : '')} data-direction={direction}>
-      <div className="era-visual">
-        <Artwork name={guide?.art} />
-        <p className="era-year">{current.year}</p>
-        <div className="era-warp" aria-hidden="true" />
+    <div className="chronosphere">
+      <div className="chrono-instrument">
+        <TemporalClock stops={clockStops} currentId={current.id} onSelect={selectStop} getHref={stopHref}
+          announce={false} />
       </div>
-      <div className="era-copy">
-        <p className="eyebrow">{labels[current.kind]} · {current.topic}</p>
-        <h2>{exhibitChapter(current.id) ? current.title : guide?.milestone ?? current.title}</h2><p>{current.summary}</p>
-        <p className="era-why">{guide?.why ?? current.impact}</p>
-        <ExhibitLink className="primary" exhibit={current} back={step(current.id)} navigate={navigate}>Entrer dans l’exposition</ExhibitLink>
-      </div>
-    </article>
+      <article key={current.id} className={'era-scene era-' + current.kind + (chapter.id ? ' era-illustrated-future' : '')}
+        data-direction={jump.direction} data-stage={jump.stage} data-jump={jump.major ? 'major' : 'minor'}>
+        <div className="era-visual">
+          <Artwork name={guide?.art} />
+          <p className="era-year">{current.year}</p>
+          <div className="era-warp" aria-hidden="true" />
+          <div className="era-streaks" aria-hidden="true" />
+        </div>
+        <div className="era-copy">
+          <p className="era-meta"><span className="status-tag" data-kind={current.kind}>{labels[current.kind]}</span>
+            <span className="eyebrow">{current.topic}</span></p>
+          <h2>{exhibitChapter(current.id) ? current.title : guide?.milestone ?? current.title}</h2><p className="era-summary">{current.summary}</p>
+          <p className="era-why">{guide?.why ?? current.impact}</p>
+          <ExhibitLink className="primary" exhibit={current} back={step(current.id)} navigate={navigate}>Entrer dans l’exposition</ExhibitLink>
+        </div>
+      </article>
+    </div>
     <ol className="era-stops" aria-label="Escales de la frise">
       {exhibits.map(item => <li key={item.id}>
         <MuseumLink navigate={navigate} route={step(item.id)} keepPosition aria-current={current.id === item.id ? 'step' : undefined}
@@ -100,9 +161,9 @@ export function MuseumRoom({ route, navigate, exhibits, visited }) {
       <MuseumLink navigate={navigate} route={{ page: 'map', id: room.id }}>Retour au plan</MuseumLink>
       {other && <MuseumLink navigate={navigate} route={{ page: 'room', id: other.id }}>{other.title}</MuseumLink>}
     </div>
-    <div className="room-arrival">
+    <div className={'room-arrival' + (room.art ? '' : ' room-arrival-bare')}>
       {room.art ? <Artwork name={room.art} /> : <TemporaryPresentation />}
-      <div><p className="eyebrow">{room.theme}</p><h1>{room.title}</h1><p>{room.intro}</p></div>
+      <div className="room-reading"><p className="eyebrow">{room.theme}</p><h1>{room.title}</h1><p>{room.intro}</p></div>
     </div>
     <div className="room-content">
       <div className="room-feature">
@@ -142,9 +203,17 @@ export function ExhibitView({ route, navigate, exhibits }) {
       <MuseumLink route={back} navigate={navigate}>{displayBack[back.page]}</MuseumLink>
       {back.page !== 'map' && <MuseumLink route={{ page: 'map' }} navigate={navigate}>Plan du musée</MuseumLink>}
     </div>
-    <header className="museum-heading"><p className="eyebrow">{exhibit.year} · {labels[exhibit.kind]} · {exhibit.topic}</p>
-      <h1>{exhibit.title}</h1><p>{exhibit.summary}</p>{chapter && <p><strong>{chapter.title}</strong></p>}</header>
-    {exhibit.id === 'webb' ? <WebbAnnotations annotation={route.annotation} onSelect={annotation => navigate(routeHref({ ...route, annotation }), { keepPosition: true })} /> : <Artwork name={guide?.art} className={chapter ? "exhibit-visual future-exhibit-visual" : "exhibit-visual"} />}
+    <div className={'exhibit-stage' + (exhibit.id === 'webb' ? ' exhibit-stage-wide' : '')}>
+      <header className="museum-heading exhibit-title-block">
+        <p className="exhibit-meta"><span className="exhibit-year">{exhibit.year}</span><span className="sr"> · </span>
+          <span className="status-tag" data-kind={exhibit.kind}>{labels[exhibit.kind]}</span><span className="sr"> · </span>
+          <span className="eyebrow">{exhibit.topic}</span></p>
+        <h1>{exhibit.title}</h1><p>{exhibit.summary}</p>{chapter && <p className="exhibit-chapter"><strong>{chapter.title}</strong></p>}
+      </header>
+      <div className="exhibit-plane">
+        {exhibit.id === 'webb' ? <WebbAnnotations annotation={route.annotation} onSelect={annotation => navigate(routeHref({ ...route, annotation }), { keepPosition: true })} /> : <Artwork name={guide?.art} className={chapter ? "exhibit-visual future-exhibit-visual" : "exhibit-visual"} />}
+      </div>
+    </div>
     <div className="exhibit-reading">
       <section><h2>{exhibit.kind === 'fiction' ? 'Le scénario imaginé' : 'Contexte'}</h2>{exhibit.body.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>
       <section><h2>Ce que cette exposition montre</h2><p>{exhibit.impact ?? guide?.why ?? exhibit.summary}</p>

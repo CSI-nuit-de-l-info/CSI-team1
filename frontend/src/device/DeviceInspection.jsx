@@ -11,6 +11,7 @@ const parts = [
 
 export function DeviceInspection({ state, part, onPart }) {
   const selected = parts.find(item => item[0] === part) ?? parts[0];
+  const partClass = id => id === selected[0] ? 'cut-part is-selected' : 'cut-part';
   const status = {
     antenna: state.connected ? 'Liaison active' : 'Liaison coupée',
     solar: state.weather === 'calm' ? 'Apport simulé : 2 unités par minute' : 'Averse : aucun apport solaire dans ce scénario',
@@ -22,18 +23,18 @@ export function DeviceInspection({ state, part, onPart }) {
     <figure className="device-cutaway">
       <div className="device-plate">
         <svg viewBox="0 0 390 320" aria-hidden="true" fill="none">
-          <path d="M35 229h320m-320 22h320m-320 22h320" stroke="#719aab" strokeDasharray="5 7"/>
-          <ellipse cx="195" cy="223" rx="134" ry="34" fill="#214552" stroke="#7ec0c0"/>
-          <path d="M115 186l80-38 80 38v44l-80 34-80-34Z" fill="#365760" stroke="#9bc7bd"/>
-          <path d="M115 186l80 37 80-37m-80 37v40" stroke="#cfeeb5"/>
-          <path d="M141 114l54-29 72 24-63 34Z" fill="#335a78" stroke="#92d6e8"/>
-          <path d="M159 105l66 26m-49-34 65 26m-63 5 53-29" stroke="#92d6e8"/>
-          <path d="M228 52v62m-14-51q14-17 28 0m-37-8q23-25 46 0" stroke="#cfeb9b" strokeWidth="2"/>
-          <rect x="154" y="150" width="42" height="26" rx="3" fill="#d4ea94"/>
-          <path d="M173 154l-5 10h8l-5 8" stroke="#294941" strokeWidth="2"/>
-          <rect x="224" y="131" width="36" height="26" rx="4" fill="#71b3c6"/>
-          <path d="M195 264v16h15v-12" stroke="#fbdd91" strokeWidth="4"/>
-          {parts.map(([id,,, [x,y]], index) => <g key={id}><circle cx={x} cy={y} r="16" fill={id === selected[0] ? '#cfeb9b' : '#182833'} stroke="#cfeb9b"/><text x={x} y={y + 5} textAnchor="middle" fill={id === selected[0] ? '#192621' : '#cfeb9b'}>{index + 1}</text></g>)}
+          <path className="cut-waterline" d="M35 229h320m-320 22h320m-320 22h320" strokeDasharray="5 7"/>
+          <ellipse className="cut-hull" cx="195" cy="223" rx="134" ry="34"/>
+          <path className="cut-body" d="M115 186l80-38 80 38v44l-80 34-80-34Z"/>
+          <path className="cut-edge" d="M115 186l80 37 80-37m-80 37v40"/>
+          <g className={partClass('solar')}><path className="cut-fill" d="M141 114l54-29 72 24-63 34Z"/>
+          <path d="M159 105l66 26m-49-34 65 26m-63 5 53-29"/></g>
+          <path className={partClass('antenna')} d="M228 52v62m-14-51q14-17 28 0m-37-8q23-25 46 0" strokeWidth="2"/>
+          <g className={partClass('battery')}><rect className="cut-fill" x="154" y="150" width="42" height="26" rx="3"/>
+          <path className="cut-glyph" d="M173 154l-5 10h8l-5 8" strokeWidth="2"/></g>
+          <rect className={partClass('radio') + ' cut-fill'} x="224" y="131" width="36" height="26" rx="4"/>
+          <path className={partClass('sensor')} d="M195 264v16h15v-12" strokeWidth="4"/>
+          {parts.map(([id,,, [x,y]], index) => <g key={id} className={partClass(id) + ' cut-marker'}><circle cx={x} cy={y} r="16"/><text x={x} y={y + 5} textAnchor="middle">{index + 1}</text></g>)}
         </svg>
         {parts.map(([id,label,, [x,y]], index) => <button key={id} type="button" className="device-hotspot"
           style={{ left: x / 390 * 100 + '%', top: y / 320 * 100 + '%' }}
@@ -44,7 +45,7 @@ export function DeviceInspection({ state, part, onPart }) {
     <div><p className="eyebrow">Salle des inventions · OG-2046-01</p><h4 id="inspect-title">Anatomie de la bouée</h4>
       <div className="device-parts" role="group" aria-label="Composants de la bouée">{parts.map(([id,label], index) =>
         <button className="component-option" key={id} type="button" aria-pressed={id === selected[0]} onClick={() => onPart(id)}>{index + 1} · {label}</button>)}</div>
-      <div className="device-readout" aria-live="polite"><strong>{selected[1]}</strong><p>{selected[2]}</p><p>{status[selected[0]]}</p></div>
+      <div className="device-readout" aria-live="polite"><strong>{selected[1]}</strong><p>{selected[2]}</p><p key={status[selected[0]]} className="device-status instrument-tick">{status[selected[0]]}</p></div>
       <a href="#ocean-controls-title">Piloter le jumeau numérique</a>
     </div>
   </section>;

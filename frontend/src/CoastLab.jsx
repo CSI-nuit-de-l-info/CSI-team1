@@ -1,6 +1,7 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { DeviceTwin } from './device/DeviceTwin.jsx';
 import { deviceReducer, initialDevice } from './device/deviceSimulation.js';
+import './coastlab.css';
 
 function inspectDevice() {
   const dashboard = document.getElementById('oceanguard');
@@ -23,7 +24,7 @@ const names = { baseline: 'Rivage actuel', habitat: 'Dunes restaurées', observe
 function Map({ settings }) {
   return <div className={settings.weather === 'storm' ? 'coast-map storm' : 'coast-map'} role="img"
     aria-label={'Vue de dessus : port, plage et océan. ' + Object.entries(actions).map(([id, action]) => action.label + ' : ' + (settings[id] ? 'actif.' : 'inactif.')).join(' ')}>
-    <svg viewBox="0 0 560 260" aria-hidden="true" className="coast-contours"><path d="M0 70Q120 20 176 100T305 130V260H0Z" fill="#71988a" /><path d="M304 0Q240 50 305 130T305 260" fill="none" stroke="#c9d6ae" strokeWidth="14"/><path d="M334 110h114v17H334z" fill="#b8a17c"/><path d="M365 45h176m-159 35h129m-144 89h190m-192 32h112" stroke="#a7d8d8" strokeDasharray="10 8"/></svg><span className="coast-map-port">Port</span><span className="coast-map-ocean">Océan</span>
+    <svg viewBox="0 0 560 260" aria-hidden="true" className="coast-contours"><path className="coast-contour-land" d="M0 70Q120 20 176 100T305 130V260H0Z" /><path className="coast-contour-shore" d="M304 0Q240 50 305 130T305 260" fill="none" strokeWidth="14"/><path className="coast-contour-pier" d="M334 110h114v17H334z"/><path className="coast-contour-current" d="M365 45h176m-159 35h129m-144 89h190m-192 32h112" strokeDasharray="10 8"/></svg><span className="coast-map-port">Port</span><span className="coast-map-ocean">Océan</span>
     {settings.dunes && <span className="coast-map-dunes">Dunes</span>}
     {settings.buoys && <span className="coast-map-buoys">Balises</span>}
     {settings.solar && <span className="coast-map-solar">Solaire</span>}
@@ -99,8 +100,12 @@ export function CoastLab({ mission }) {
       <p className="eyebrow">Atelier 3D · Fiction prospective · 2046</p>
       <h2 id="coast-title">Dessinez le rivage</h2>
       <p className="muted max-w-[58ch]">Composez un littoral, explorez la maquette et déclenchez une averse pour voir comment votre aménagement réagit.</p>
-      <div className="coast-layout grid gap-4 min-[850px]:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="coast-layout grid gap-4 min-[850px]:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="coast-display">
+          <div className="coast-viewport-head">
+            <span className="status-tag" data-kind="simulation">Simulation</span>
+            <span className="coast-viewport-mode">{showMap ? 'Vue de dessus' : 'Maquette 3D'}</span>
+          </div>
           <figure className="m-0">
             <div className="coast-stage">
               {mode === '3d' && <div className="coast-canvas" ref={host} hidden={showMap} />}
@@ -109,7 +114,7 @@ export function CoastLab({ mission }) {
                 <button type="button" className="ocean-map-marker" onClick={inspectDevice}>OceanGuard</button>
               </>}
               {mode === '3d' && stage === 'waiting' && <p className="coast-loading" role="status">Préparation de la maquette…</p>}
-              <span className="coast-caption" aria-hidden="true">{weather === 'storm' ? 'Après une forte pluie' : 'Temps calme'} · {preset ? names[preset] : 'Aménagement personnalisé'}</span>
+              <span className="coast-caption instrument-tick" aria-hidden="true" key={weather + (preset ?? 'custom')} data-weather={weather}>{weather === 'storm' ? 'Après une forte pluie' : 'Temps calme'} · {preset ? names[preset] : 'Aménagement personnalisé'}</span>
             </div>
             <figcaption className="sr">Maquette fictive : {weather === 'storm' ? 'forte pluie' : 'temps calme'}. La bouée OceanGuard peut être inspectée avec le bouton ci-dessous.</figcaption>
           </figure>
@@ -151,7 +156,7 @@ export function CoastLab({ mission }) {
                 aria-pressed={weather === id} onClick={() => dispatchDevice({ type: 'weather', value: id })}>{label}</button>)}
             </div>
           </fieldset>
-          <p className="coast-summary" role="status">{summary}</p>
+          <p className="coast-summary" role="status" data-weather={weather}><span key={summary} className="instrument-tick">{summary}</span></p>
           <a href="#enquete">Poursuivre avec l’enquête sur l’eau</a>
         </div>
       </div>

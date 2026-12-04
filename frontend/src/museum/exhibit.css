@@ -1,0 +1,125 @@
+/* HORIZON 2046 — Memory Reconstruction (exhibit view) and room entrance heroes.
+   Presentation only. Tokens come from src/theme/temporal.css.
+   Media surfaces stay in deep spacetime in both themes; reading surfaces follow the theme. */
+
+/* ---------- Media classification (non-documentary captions) ---------- */
+.art-kind { font-weight: 650; letter-spacing: .01em; }
+.art-kind[data-art-kind="diagram"] { color: #AFC9FF; }
+.art-kind[data-art-kind="projection"] { color: #E6BCFF; }
+.art-kind[data-art-kind="diagram"]::before { content: "◎ " / ""; }
+.art-kind[data-art-kind="projection"]::before { content: "◇ " / ""; }
+
+/* ---------- Memory Reconstruction: exhibit stage ---------- */
+.exhibit-stage { display: grid; gap: clamp(1.25rem, 3vw, 2.5rem); margin-block: .25rem clamp(1.5rem, 4vw, 3rem); }
+.exhibit-view .exhibit-title-block { position: relative; margin: 0; padding-block-start: 1.1rem; border-block-start: 1px solid var(--line); }
+.exhibit-view .exhibit-title-block::before {
+  content: ""; position: absolute; inset-block-start: -1px; inset-inline-start: 0;
+  width: 3.5rem; height: 2px; background: var(--attention);
+}
+.exhibit-view .exhibit-title-block > .exhibit-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .8rem; margin: 0 0 1rem; }
+.exhibit-year {
+  flex-basis: 100%;
+  font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums;
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem); line-height: .95; letter-spacing: -.02em;
+  color: var(--attention);
+}
+.exhibit-meta .eyebrow { margin: 0; color: var(--muted); text-transform: uppercase; }
+.exhibit-view .exhibit-title-block h1 {
+  font-family: var(--font-display); font-size: var(--fs-page); line-height: 1.02;
+  letter-spacing: -.02em; max-width: 18ch; text-wrap: balance;
+}
+.exhibit-view .exhibit-title-block > p:not(.exhibit-meta) { max-width: 60ch; }
+.exhibit-view .exhibit-title-block > .exhibit-chapter { color: var(--text); }
+
+.exhibit-plane { min-width: 0; }
+.exhibit-plane > .museum-art-pluto { background: #070B16; }
+.exhibit-plane > .museum-art {
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-lg);
+}
+
+@media (min-width: 1100px) {
+  .exhibit-stage:not(.exhibit-stage-wide) { grid-template-columns: minmax(0, 7fr) minmax(19rem, 5fr); align-items: end; }
+  .exhibit-stage:not(.exhibit-stage-wide) > .exhibit-plane { grid-column: 1; grid-row: 1; }
+  .exhibit-stage:not(.exhibit-stage-wide) > .exhibit-title-block { grid-column: 2; grid-row: 1; }
+  .exhibit-stage:not(.exhibit-stage-wide) .exhibit-title-block h1 { font-size: clamp(2.25rem, 3.6vw, 3.6rem); }
+}
+
+/* Sources: a distinct, labelled reference block */
+.exhibit-view .exhibit-sources {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line); border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.exhibit-view .exhibit-sources h3 {
+  margin: 0 0 .4rem;
+  font: 700 var(--fs-eyebrow)/1.4 var(--font-body); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted);
+}
+.exhibit-view .exhibit-sources ul { margin: 0; }
+.exhibit-view .exhibit-sources li + li { margin-block-start: .25rem; }
+
+/* ---------- Room entrance hero ---------- */
+.museum-room .room-arrival {
+  min-height: clamp(22rem, 44vw, 33rem);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gallery-accent) 38%, transparent), var(--shadow-lg);
+}
+/* The room accent top edge (::before) is drawn by rooms.css; here it only frames the plate. */
+/* Lighter edge gradients: the reading surface, not the overlay, carries legibility. */
+.museum-room .room-arrival::after {
+  background: linear-gradient(90deg, #070B16CC 0%, #070B1666 36%, transparent 64%),
+              linear-gradient(0deg, #070B16B3, transparent 42%);
+}
+.museum-room .room-arrival > .room-reading {
+  position: relative;
+  width: min(100% - 2rem, 40rem);
+  margin: clamp(1rem, 3vw, 2rem); margin-block-end: 3.25rem;
+  padding: clamp(1rem, 2.4vw, 1.75rem);
+  border: 0; border-block-start: 2px solid var(--gallery-accent);
+  border-radius: var(--radius-control);
+  background: #070B16DB;
+  color: var(--text);
+}
+.museum-room .room-arrival > .room-reading h1 {
+  font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 4rem); line-height: 1.02;
+  letter-spacing: -.02em; text-wrap: balance; margin-block: .35rem .6rem;
+}
+.museum-room .room-arrival > .room-reading > p:last-child { color: var(--muted); font-size: 1.125rem; }
+.museum-room .room-arrival-bare > .room-reading { margin-block-end: 4.5rem; }
+
+/* Light theme: daylight reading card over the (still deep) imagery. */
+:root[data-theme="light"] .museum-room .room-arrival > .room-reading {
+  color-scheme: light; --text: #142136; --muted: #485A73; --focus-ring: #215EA8;
+  background: #FFFFFFF2;
+  box-shadow: 0 18px 40px -24px #0A1428B3;
+}
+:root[data-theme="light"] .museum-room .room-arrival > .room-reading > .eyebrow {
+  color: color-mix(in srgb, var(--gallery-accent) 30%, #142136);
+}
+:root[data-theme="light"] .museum-room .room-arrival { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gallery-accent) 50%, transparent), var(--shadow-sm); }
+
+@media (max-width: 620px) {
+  .museum-room .room-arrival > .room-reading { width: calc(100% - 1.5rem); margin: .75rem; margin-block-end: 3.9rem; }
+}
+
+/* ---------- Entrance choreography (≤ 700 ms, never delays controls) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Atmospheric blur resolving into focus. Uniform scale only: never distorts a photograph. */
+  .exhibit-plane .art-media, .room-arrival .art-media {
+    animation: art-resolve var(--dur-reveal, 520ms) var(--ease-out) both;
+  }
+  .exhibit-view .exhibit-title-block h1 { animation: title-lead 420ms var(--ease-out) both; }
+  .exhibit-view .exhibit-meta,
+  .exhibit-view .exhibit-title-block > p:not(.exhibit-meta) { animation: meta-follow 360ms var(--ease-out) 180ms both; }
+  .exhibit-stage-wide > .exhibit-plane { animation: plane-fade 420ms var(--ease-out) both; }
+  .museum-room .room-arrival > .room-reading { animation: title-lead 440ms var(--ease-out) 100ms both; }
+}
+@keyframes art-resolve {
+  from { opacity: .2; filter: blur(10px); transform: scale(1.03); clip-path: inset(3% 2%); }
+  to { opacity: 1; filter: none; transform: none; clip-path: inset(0); }
+}
+@keyframes title-lead { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes meta-follow { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes plane-fade { from { opacity: .4; } to { opacity: 1; } }

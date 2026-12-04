@@ -37,6 +37,7 @@ import './account/account.css';
 import './museum/timetravel.css';
 import './museum/journey.css';
 import './theme/refine.css';
+import './theme/temporal.css';
 
 const filters = [['all', 'Toutes les salles'], ['archive', 'Archives'], ['challenge', 'Défis'], ['fiction', 'Fictions']];
 const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
@@ -263,7 +264,7 @@ function App() {
         }} />}
         <div hidden={!atHome}>
           <section className="hero museum-entrance" id="entree" aria-labelledby="hero-title">
-            <EntranceDepth navigate={navigate} />
+            <EntranceDepth navigate={navigate} exhibits={atHome ? exhibits : []} />
             <div className="wrap"><p className="eyebrow">Horizon 2046 · Musée des réussites humaines</p>
               {visitor && <p className="hero-welcome">Bon retour, <strong>{visitor}</strong>. {mission.progress.completed.length || passport.visited.length
                 ? 'Votre visite reprend là où vous l’aviez laissée.' : 'Votre carnet de visiteur est prêt.'}</p>}

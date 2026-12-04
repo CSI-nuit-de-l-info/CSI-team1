@@ -1,0 +1,148 @@
+/* Evidence Network — the investigation as a scientific reconstruction desk.
+   Presentation only. Scoped to #enquete so it wins over styles.css / temporal.css,
+   which load after this file. Status is always carried by text + symbol, never colour alone. */
+
+#enquete {
+  --desk-panel: var(--surface);
+  --desk-card: var(--surface-3);
+  --desk-card-active: var(--selected-surface);
+  --desk-rail: var(--st-future);
+  --desk-shadow: 0 1px 0 #FFFFFF08 inset, var(--shadow-sm);
+}
+:root[data-theme="light"] #enquete {
+  --desk-panel: #FFFFFF;
+  --desk-card: #F7F9FC;
+  --desk-card-active: #EEF4FB;
+  --desk-shadow: 0 1px 2px #1A2C4A14, 0 10px 28px -18px #1A2C4A47;
+}
+
+/* Desk layout: evidence left, decision + publication preview right. DOM order keeps
+   evidence before draft and controls when stacked. */
+#enquete .investigation-grid > div { max-width: none; font-size: 1rem; }
+@media (min-width: 651px) {
+  #enquete .investigation-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); }
+}
+
+/* Reading surfaces: opaque */
+#enquete .investigation-evidence,
+#enquete .investigation-log,
+#enquete .investigation-console {
+  background: var(--desk-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--desk-shadow);
+}
+#enquete .investigation-evidence { padding: 1rem; }
+#enquete .investigation-console { padding: clamp(1rem, 2.4vw, 1.6rem); }
+#enquete .evidence-header { padding-bottom: .65rem; border-bottom: 1px solid var(--line); }
+#enquete .evidence-header h4 { font-size: 1.05rem; }
+#enquete .evidence-header > span { font-variant-numeric: tabular-nums; }
+
+/* Evidence cards */
+#enquete .investigation-evidence details.evidence-card {
+  position: relative;
+  margin-top: .65rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--desk-rail);
+  border-radius: var(--radius-control);
+  background: var(--desk-card);
+  transition: border-color var(--dur-feedback) var(--ease-out), background-color var(--dur-feedback) var(--ease-out), box-shadow var(--dur-feedback) var(--ease-out);
+}
+#enquete .investigation-evidence details.evidence-card > summary {
+  grid-template-columns: 1rem minmax(0, 1fr) auto;
+  align-items: start;
+  padding: .7rem .8rem;
+}
+#enquete .investigation-evidence details.evidence-card > summary::before { line-height: 1.5; font-weight: 700; }
+#enquete .evidence-card[open] > summary { color: var(--text); }
+#enquete .evidence-card .evidence-entry { display: grid; gap: .3rem; }
+#enquete .evidence-title { font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+#enquete .evidence-card[open] .evidence-title { color: var(--accent); }
+#enquete .evidence-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; font-weight: 500; }
+#enquete .evidence-time { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+#enquete .evidence-meta .status-tag { font-size: .75rem; padding: .1rem .5rem; }
+#enquete .evidence-seen { line-height: 1.5; }
+#enquete .evidence-body { padding: 0 .8rem .8rem calc(.8rem + 1.55rem); }
+#enquete .investigation-evidence .evidence-body > p { margin: 0 0 .6rem; margin-inline-start: 0; }
+#enquete .evidence-limit { color: var(--muted); font-size: .875rem; line-height: 1.45; }
+#enquete .evidence-limit strong { color: var(--text); font-weight: 650; margin-inline-end: .25rem; }
+
+/* M7: one selected piece; its recorded relationship (listed for this decision) */
+#enquete .evidence-card[data-active] {
+  border-color: var(--accent);
+  border-inline-start-color: var(--accent);
+  background: var(--desk-card-active);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+#enquete .evidence-relation {
+  display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: start; gap: .6rem;
+  margin: 0 0 .7rem; padding: .6rem .7rem;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: var(--radius-control);
+  background: var(--desk-panel);
+  font-size: .875rem;
+}
+#enquete .evidence-relation svg { width: 2.5rem; height: 1.5rem; margin-top: .1rem; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#enquete .evidence-relation circle { fill: var(--accent); stroke: none; }
+#enquete .evidence-relation dl { display: grid; gap: .35rem; margin: 0; }
+#enquete .evidence-relation dl > div { display: grid; gap: .05rem; }
+#enquete .evidence-relation dt { color: var(--muted); font-size: .75rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+#enquete .evidence-relation dd { margin: 0; color: var(--text); }
+
+#enquete .investigation-console h3[data-linked] { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+#enquete .evidence-link-note {
+  margin: 0 0 1rem; padding: .55rem .75rem;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: var(--radius-control);
+  color: var(--muted); font-size: .875rem;
+}
+#enquete .evidence-link-note strong { color: var(--text); }
+#enquete .evidence-link-note > span:first-child { color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  #enquete .evidence-relation, #enquete .evidence-link-note { animation: evidence-link-in 240ms var(--ease-out) both; }
+  #enquete .evidence-relation path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: evidence-link-draw 240ms var(--ease-out) forwards; }
+}
+@keyframes evidence-link-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes evidence-link-draw { to { stroke-dashoffset: 0; } }
+
+/* Decision side */
+#enquete .investigation-console .choice { background: var(--desk-card); }
+#enquete .investigation-console .choice:has(:checked) { background: var(--desk-card-active); box-shadow: 0 0 0 3px var(--accent-soft); }
+#enquete .case-preview:not(:empty) {
+  background: var(--desk-card);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-control);
+}
+#enquete .case-preview strong { font-family: var(--font-display); font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+#enquete .decision-feedback, #enquete .investigation-console > .case-mode { background: var(--desk-card); }
+
+/* M8: saved wording + journal mark */
+#enquete .journal-mark {
+  display: inline-flex; align-items: center; gap: .1rem;
+  margin: .5rem 0 0; padding: .2rem .6rem;
+  border: 1px solid color-mix(in srgb, var(--st-evidence) 50%, transparent);
+  border-radius: 999px;
+  color: var(--st-evidence);
+  background: color-mix(in srgb, var(--st-evidence) 10%, transparent);
+  font-size: .8125rem; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+#enquete .published-wording { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--desk-card); }
+@media (prefers-reduced-motion: no-preference) {
+  #enquete .scene[data-fresh] .journal-mark,
+  #enquete .scene[data-fresh] .published-wording { animation: evidence-saved 300ms var(--ease-out) both; }
+}
+@keyframes evidence-saved { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #enquete .evidence-card { transition: none; }
+}
+@media (forced-colors: active) {
+  #enquete .evidence-card[data-active] { outline: 2px solid Highlight; }
+  #enquete .evidence-relation svg { stroke: CanvasText; }
+  #enquete .evidence-relation circle { fill: CanvasText; }
+}
+@media (max-width: 480px) {
+  #enquete .evidence-body { padding-inline-start: .8rem; }
+}

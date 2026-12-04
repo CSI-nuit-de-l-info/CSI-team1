@@ -15,19 +15,19 @@
   --radius-control: .45rem;
   --radius-card: .8rem;
   --space-section: clamp(2.5rem, 5.5vw, 4.25rem);
-  /* Harmonised accent: the luminous lime, slightly softened to sit with the pastel room tones */
-  --accent: #cfeb9b;
-  --accent-soft: #cfeb9b26;
-  --action-hover: #e0f4bd;
-  --section-glow: #cfeb9b0d;
+  /* Accent aliases kept in sync with src/theme/temporal.css */
+  --accent: #78B9FF;
+  --accent-soft: #78B9FF24;
+  --action-hover: #A9D2FF;
+  --section-glow: #78B9FF0F;
 }
 :root[data-theme="light"] {
-  --accent: #2b5e3b;
-  --accent-soft: #2b5e3b1f;
-  --action-hover: #1f4a2d;
-  --section-glow: #2b5e3b0a;
+  --accent: #215EA8;
+  --accent-soft: #215EA81A;
+  --action-hover: #174A88;
+  --section-glow: #215EA80A;
 }
-.hero, .card-art, .coast-stage, .labs, .gallery-room-head { --accent: #cfeb9b; --action-hover: #e0f4bd; }
+.hero, .card-art, .coast-stage, .labs, .gallery-room-head { --accent: #78B9FF; --action-hover: #A9D2FF; }
 
 body { font-size: var(--fs-body); line-height: 1.6; }
 .eyebrow { font-size: var(--fs-eyebrow); letter-spacing: .14em; margin-bottom: .5rem; }

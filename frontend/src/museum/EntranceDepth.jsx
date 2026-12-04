@@ -1,83 +1,88 @@
-import React from 'react';
+import React, { useMemo, useRef } from 'react';
 import { MuseumLink } from './Links.jsx';
+import { TemporalClock } from './TemporalClock.jsx';
+import { routeHref } from './navigation.js';
+import { exhibitsGuide } from './art.js';
 
+// Temporal aperture: perspective rings around the instrument (middle plane).
+// Original geometry; the photograph behind it is the credited Carina image.
 const rings = [
-  [286, 245, 42, 53, .48], [302, 238, 67, 84, .57],
-  [317, 231, 102, 127, .73], [330, 224, 147, 178, 1],
+  [300, 300, 214, 236, .9], [300, 300, 246, 268, .62], [300, 300, 276, 296, .38],
 ];
-
-const sparks = Array.from({ length: 44 }, (_, index) => {
+const sparks = Array.from({ length: 36 }, (_, index) => {
   const angle = index * 2.39996;
-  const distance = 37 + index * 4.45;
-  return [318 + Math.cos(angle) * distance * 1.36, 226 + Math.sin(angle) * distance, index % 7 === 0 ? 2 : .83];
+  const distance = 228 + (index % 9) * 9;
+  return [300 + Math.cos(angle) * distance, 300 + Math.sin(angle) * distance * .94, index % 6 === 0 ? 1.8 : .8];
 });
 
-export function EntranceDepth({ navigate }) {
+export function EntranceDepth({ navigate, exhibits = [] }) {
+  const frame = useRef(0);
+
+  // One coalesced frame per pointer burst, mouse only, bounded displacement.
   function drift(event) {
     if (event.pointerType !== 'mouse' || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-    const scene = event.currentTarget.parentElement;
-    const bounds = scene.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - .5;
-    const y = (event.clientY - bounds.top) / bounds.height - .5;
-    scene.style.setProperty('--px', x * 22 + 'px');
-    scene.style.setProperty('--py', y * 18 + 'px');
+    const scene = event.currentTarget.closest('.museum-entrance');
+    if (!scene || frame.current) return;
+    const { clientX, clientY } = event;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const bounds = scene.getBoundingClientRect();
+      const x = Math.max(-.5, Math.min(.5, (clientX - bounds.left) / bounds.width - .5));
+      const y = Math.max(-.5, Math.min(.5, (clientY - bounds.top) / bounds.height - .5));
+      scene.style.setProperty('--px', (x * 22).toFixed(1) + 'px');
+      scene.style.setProperty('--py', (y * 18).toFixed(1) + 'px');
+      scene.style.setProperty('--lx', ((x + .5) * 100).toFixed(1) + '%');
+      scene.style.setProperty('--ly', ((y + .5) * 100).toFixed(1) + '%');
+    });
   }
 
+  const stops = useMemo(() => exhibits.map(exhibit => ({
+    id: exhibit.id, year: exhibit.year, kind: exhibit.kind,
+    title: exhibitsGuide[exhibit.id]?.milestone ?? exhibit.title,
+  })), [exhibits]);
+  // The instrument rests on the latest dated destination of the collection.
+  const resting = useMemo(() => stops.reduce((latest, stop) => !latest || stop.year > latest.year ? stop : latest, null), [stops]);
+  const hrefOf = id => routeHref({ page: 'timeline', id });
+
   return <>
-    <div className="entrance-backdrop" aria-hidden="true"><div className="hero-sky" /></div>
+    <div className="entrance-backdrop" aria-hidden="true"><div className="hero-sky" /><div className="entrance-light" /></div>
     <div className="entrance-pointer" aria-hidden="true" onPointerMove={drift} />
-    <div className="entrance-portal" aria-hidden="true">
-      <svg viewBox="0 0 660 470" fill="none">
-        <defs>
-          <radialGradient id="portal-air">
-            <stop stopColor="#111d34" stopOpacity=".98"/>
-            <stop offset=".34" stopColor="#314467" stopOpacity=".94"/>
-            <stop offset=".55" stopColor="#5fa8ba" stopOpacity=".36"/>
-            <stop offset=".75" stopColor="#669ca7" stopOpacity=".13"/>
-            <stop offset="1" stopColor="#627895" stopOpacity="0"/>
-          </radialGradient>
-          <radialGradient id="portal-core">
-            <stop stopColor="#f7ffe1"/>
-            <stop offset=".15" stopColor="#d4f9cc" stopOpacity=".8"/>
-            <stop offset=".55" stopColor="#76d7ce" stopOpacity=".26"/>
-            <stop offset="1" stopColor="#76d7ce" stopOpacity="0"/>
-          </radialGradient>
-          <linearGradient id="portal-metal" x1="0" x2="1" y2="1">
-            <stop stopColor="#4e738a"/>
-            <stop offset=".3" stopColor="#e5f8bf"/>
-            <stop offset=".53" stopColor="#4b7d8e"/>
-            <stop offset=".78" stopColor="#152124"/>
-            <stop offset="1" stopColor="#f7be83"/>
-          </linearGradient>
-          <linearGradient id="portal-light" x1="0" x2="1" y2="1">
-            <stop stopColor="#fbe2ad"/>
-            <stop offset=".23" stopColor="#fbffc7"/>
-            <stop offset=".5" stopColor="#8de3cb"/>
-            <stop offset=".74" stopColor="#3e6d90"/>
-            <stop offset="1" stopColor="#ffd294"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="328" cy="228" rx="315" ry="220" fill="url(#portal-air)"/>
-        <g fill="#e7facf">{sparks.map(([x,y,r], index) =>
-          <circle key={index} cx={x} cy={y} r={r} opacity={index % 3 === 0 ? .74 : .29}/>)}</g>
-        <g stroke="#ace8ce" strokeOpacity=".2">
-          <path d="M222 77 271 198m142-129-92 127m164 134-170-70M247 404l33-131M172 270l82-20M489 173l-164 57"/>
-          <path d="M201 130 270 216m192 134-135-79M358 407l-61-124M497 238l-164 12"/>
-        </g>
-        <ellipse cx="283" cy="244" rx="72" ry="86" fill="url(#portal-core)"/>
-        {rings.map(([x,y,rx,ry,opacity]) => <g key={rx} transform={`rotate(20 ${x} ${y})`} opacity={opacity}>
-          <ellipse cx={x+8} cy={y+4} rx={rx} ry={ry} stroke="#142633" strokeWidth="15"/>
-          <ellipse cx={x+4} cy={y+2} rx={rx} ry={ry} stroke="url(#portal-metal)" strokeWidth="13"/>
-          <ellipse cx={x} cy={y} rx={rx} ry={ry} stroke="#a8fbcb" strokeOpacity=".24" strokeWidth="21"/>
-          <ellipse cx={x} cy={y} rx={rx} ry={ry} stroke="url(#portal-light)" strokeWidth="5"/>
-          <ellipse cx={x-2} cy={y-2} rx={rx+1} ry={ry+1} stroke="#ecffe0" strokeOpacity=".77" strokeWidth="1.2"/>
-        </g>)}
-        <path d="M202 109c46-62 110-80 169-70M473 269c-17 65-63 118-110 140" stroke="#efffce" strokeWidth="2" strokeLinecap="round" opacity=".8"/>
-        <path d="M187 359l73-49m164-197 79-52m-45 299 72 37" stroke="#f6deb5" strokeLinecap="round" opacity=".35"/>
-      </svg>
+    <div className="entrance-aperture" onPointerMove={drift}>
+      <div className="entrance-portal" aria-hidden="true">
+        <svg viewBox="0 0 600 600" fill="none">
+          <defs>
+            <radialGradient id="aperture-air">
+              <stop offset=".3" stopColor="#070B16" stopOpacity=".94"/>
+              <stop offset=".58" stopColor="#0C1E3D" stopOpacity=".72"/>
+              <stop offset=".8" stopColor="#1B3A66" stopOpacity=".22"/>
+              <stop offset="1" stopColor="#1B3A66" stopOpacity="0"/>
+            </radialGradient>
+            <linearGradient id="aperture-rim" x1="0" x2="1" y1="0" y2="1">
+              <stop stopColor="#78B9FF" stopOpacity=".9"/>
+              <stop offset=".46" stopColor="#2A4E80" stopOpacity=".35"/>
+              <stop offset=".78" stopColor="#78B9FF" stopOpacity=".55"/>
+              <stop offset="1" stopColor="#FFB56B" stopOpacity=".95"/>
+            </linearGradient>
+          </defs>
+          <circle cx="300" cy="300" r="300" fill="url(#aperture-air)"/>
+          <g className="aperture-sparks" fill="#DCE9FF">{sparks.map(([x, y, r], index) =>
+            <circle key={index} cx={x} cy={y} r={r} opacity={index % 3 === 0 ? .7 : .3}/>)}</g>
+          <g className="aperture-rings">{rings.map(([x, y, rx, ry, opacity], index) =>
+            <ellipse key={rx} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${-18 + index * 9} ${x} ${y})`}
+              stroke="url(#aperture-rim)" strokeWidth={index === 0 ? 2 : 1.2} opacity={opacity} strokeDasharray={index === 2 ? '2 7' : undefined}/>)}
+          </g>
+          <path className="aperture-flare" d="M118 176c52-74 140-112 228-100" stroke="#FFB56B" strokeWidth="2" strokeLinecap="round" opacity=".7"/>
+          <path d="M486 404c-30 64-86 106-150 120" stroke="#78B9FF" strokeWidth="1.4" strokeLinecap="round" opacity=".55"/>
+        </svg>
+      </div>
+      {resting && <div className="entrance-instrument">
+        <TemporalClock compact stops={stops} currentId={resting.id} getHref={hrefOf}
+          label="Horloge temporelle : choisir une destination de la traversée"
+          onSelect={id => navigate(hrefOf(id))} />
+      </div>}
+      <MuseumLink className="portal-entry" route={{ page: 'timeline' }} navigate={navigate}>
+        <span className="portal-entry-icon" aria-hidden="true">↗</span><span>Entrer dans le portail</span>
+      </MuseumLink>
     </div>
-    <MuseumLink className="portal-entry" route={{ page: 'timeline' }} navigate={navigate} onPointerMove={drift}>
-      <span className="portal-entry-icon" aria-hidden="true">↗</span><span>Entrer dans le portail</span>
-    </MuseumLink>
   </>;
 }

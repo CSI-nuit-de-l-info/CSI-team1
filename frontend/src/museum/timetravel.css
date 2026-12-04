@@ -46,24 +46,27 @@ html[data-travel="portal"]::view-transition-new(root) { animation: tt-portal-in 
 
 /* Time-jump readout */
 .time-warp { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; overflow: hidden;
-  --warp-tint: var(--accent); color-scheme: dark; color: #f3f1ea; animation: tw-life 1.35s ease forwards; }
+  /* Dark cinematic overlay in both themes: chrono-blue streaks, solar-amber destination */
+  color-scheme: dark; --accent: #78B9FF; --attention: #FFB56B; --warp-tint: var(--accent);
+  color: #F1F5FF; animation: tw-life 1.35s ease forwards; }
 .time-warp-tunnel { position: absolute; inset: -50%; opacity: 0;
   background: repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg 3.2deg, color-mix(in srgb, var(--warp-tint) 55%, transparent) 3.5deg 3.9deg, transparent 4.2deg 8deg);
   mask: radial-gradient(circle at 50% 50%, transparent 0 7%, #000 22%, #000 46%, transparent 70%);
   animation: tw-tunnel 1.1s cubic-bezier(.3,.6,.2,1) forwards; }
-.time-warp[data-kind="past"] .time-warp-tunnel { animation-name: tw-tunnel-back; --warp-tint: #f2c58b; }
+.time-warp[data-kind="past"] .time-warp-tunnel { animation-name: tw-tunnel-back; --warp-tint: var(--attention); }
 .time-warp-flash { position: absolute; inset: 0; opacity: 0;
   background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--warp-tint) 70%, #fff) 0%, transparent 46%);
   animation: tw-flash .9s ease-out forwards; }
 .time-warp-readout { position: relative; display: grid; justify-items: center; gap: .35rem; padding: 1.4rem 2.4rem; text-align: center;
-  border-radius: 1.25rem; background: #0b0e14b3; backdrop-filter: blur(10px); box-shadow: 0 0 0 1px #ffffff1f, 0 30px 80px -20px #000;
+  border-radius: var(--radius-card, 10px); background: #070B16B8; backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px #78B9FF33, 0 30px 80px -20px #000;
   animation: tw-readout 1.35s cubic-bezier(.22,.7,.22,1) forwards; }
-.time-warp-label { font-size: .78rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--warp-tint); }
-.time-warp[data-kind="past"] .time-warp-label { color: #f2c58b; }
-.time-warp-year { font: 400 clamp(4rem, 13vw, 9rem)/.9 Georgia, serif; letter-spacing: -.06em; font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 2.5rem color-mix(in srgb, var(--warp-tint) 60%, transparent); }
-.time-warp-room { font: 400 clamp(2.2rem, 6vw, 4.2rem)/1 Georgia, serif; letter-spacing: -.04em; max-width: 16ch; }
-.time-warp-route { font-size: .95rem; color: #c9d0da; font-variant-numeric: tabular-nums; }
+.time-warp-label { font: 700 .8125rem/1.3 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--warp-tint); }
+.time-warp[data-kind="past"] .time-warp-label { color: var(--attention); }
+.time-warp-year { font: 600 clamp(4rem, 13vw, 9rem)/.9 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+  color: var(--attention); text-shadow: 0 0 2.5rem color-mix(in srgb, var(--warp-tint) 55%, transparent); }
+.time-warp-room { font: 600 clamp(2.2rem, 6vw, 4.2rem)/1 var(--font-display); letter-spacing: -.03em; max-width: 16ch; }
+.time-warp-route { font: 500 .95rem/1.4 var(--font-display); color: #C2CEE2; font-variant-numeric: tabular-nums; }
 .time-warp-route span { color: var(--warp-tint); }
 
 @keyframes tw-life { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -75,12 +78,12 @@ html[data-travel="portal"]::view-transition-new(root) { animation: tt-portal-in 
 /* One-click room rail on the entrance */
 .hero-rooms { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; max-width: 46rem; padding: 0; list-style: none; }
 .hero-rooms a { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .85rem .45rem .5rem; border-radius: 999px;
-  border: 1px solid #ffffff2e; background: #0b0e148c; backdrop-filter: blur(6px); color: #f3f1ea; text-decoration: none; font-size: .92rem; font-weight: 650;
-  transition: border-color .18s ease, background-color .18s ease, transform .18s ease; }
-.hero-rooms a:hover { border-color: var(--room-accent); background: color-mix(in srgb, var(--room-accent) 18%, #0b0e14cc); transform: translateY(-2px); }
+  border: 1px solid #F1F5FF2E; background: #070B168C; backdrop-filter: blur(6px); color: #F1F5FF; text-decoration: none; font-size: .92rem; font-weight: 600;
+  transition: border-color var(--dur-feedback, .14s) var(--ease-out, ease), background-color var(--dur-feedback, .14s) var(--ease-out, ease), transform var(--dur-feedback, .14s) var(--ease-out, ease); }
+.hero-rooms a:hover { border-color: var(--room-accent); background: color-mix(in srgb, var(--room-accent) 18%, #070B16CC); transform: translateY(-2px); }
 .hero-rooms svg { width: 1.6rem; height: 1.6rem; flex: none; padding: .2rem; border-radius: 50%; color: var(--room-accent);
   background: color-mix(in srgb, var(--room-accent) 18%, transparent); }
-.hero-rooms-label { width: 100%; margin: 0 0 .1rem; font-size: .78rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #c9d0da; }
+.hero-rooms-label { width: 100%; margin: 0 0 .1rem; font: 700 .8125rem/1.3 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: #C2CEE2; }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }

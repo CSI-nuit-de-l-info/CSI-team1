@@ -1,0 +1,352 @@
+/* Temporal Clock — fictional scientific instrument for timeline navigation.
+   Everything is scoped under .temporal-clock. Tokens come from theme/temporal.css. */
+
+.temporal-clock {
+  --tc-well-in: #0C1426;
+  --tc-well-out: #070B16;
+  --tc-stroke: var(--field-line, #7185A4);
+  --tc-fine: var(--line, #22324F);
+  --tc-light: var(--accent, #78B9FF);
+  --tc-focal: var(--attention, #FFB56B);
+  --tc-text: var(--text, #F1F5FF);
+  --tc-muted: var(--muted, #A6B6D0);
+  --tc-hit: 44px;
+  --tc-dot: 9px;
+  --tc-ease: var(--ease-out, cubic-bezier(.2, .75, .25, 1));
+  position: relative;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  height: auto;
+  /* Never stretched by a flex/grid parent: the overlays must match the square SVG. */
+  align-self: center;
+  justify-self: center;
+  flex: none;
+  margin-inline: auto;
+  color: var(--tc-text);
+  font-family: var(--font-body, system-ui, sans-serif);
+  container-type: inline-size;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.temporal-clock.is-compact {
+  width: min(100%, 280px);
+  --tc-hit: 32px;
+  --tc-dot: 8px;
+}
+
+:root[data-theme="light"] .temporal-clock {
+  --tc-well-in: #FFFFFF;
+  --tc-well-out: #E9EEF5;
+  --tc-stroke: #60728D;
+  --tc-fine: #C7D1DF;
+  --tc-light: #215EA8;
+  --tc-focal: #984A0A;
+  --tc-text: #142136;
+  --tc-muted: #485A73;
+}
+
+.temporal-clock svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* ---- Body ---------------------------------------------------------- */
+
+.tc-well-in { stop-color: var(--tc-well-in); }
+.tc-well-out { stop-color: var(--tc-well-out); }
+
+.tc-bezel {
+  fill: none;
+  stroke: var(--tc-stroke);
+  stroke-width: 1.5;
+}
+
+.tc-face {
+  stroke: var(--tc-fine);
+  stroke-width: 1;
+}
+
+:root[data-theme="light"] .temporal-clock .tc-instrument {
+  filter: drop-shadow(0 14px 22px #1A2C4A2E);
+}
+
+.tc-arc {
+  fill: none;
+  stroke: var(--tc-light);
+  stroke-width: 1;
+  opacity: .55;
+}
+
+.tc-minor path {
+  stroke: var(--tc-fine);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.tc-minor path.is-active { stroke: var(--tc-stroke); opacity: .55; }
+.tc-minor path.is-active.is-long { opacity: .9; }
+.tc-minor path.is-idle { opacity: .6; }
+
+.tc-decades path {
+  stroke: var(--tc-stroke);
+  stroke-width: 1;
+}
+.tc-decades text {
+  fill: var(--tc-muted);
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 11px;
+  letter-spacing: .08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-major-tick {
+  stroke: var(--tc-light);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: .8;
+  transition: stroke var(--dur-ui, 280ms) var(--tc-ease), opacity var(--dur-ui, 280ms) var(--tc-ease);
+}
+.tc-major-tick.tc-kind-fiction { stroke-dasharray: 3 3; }
+.tc-major-tick.is-ghost { opacity: 1; stroke-width: 2; }
+.tc-major-tick.is-current { stroke: var(--tc-focal); opacity: 1; stroke-width: 2; }
+
+/* ---- Travel streaks ------------------------------------------------ */
+
+.tc-streaks path {
+  stroke: var(--tc-light);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 4 12;
+  stroke-dashoffset: 0;
+}
+.tc-streaks {
+  opacity: 0;
+  transition: opacity var(--dur-reveal, 520ms) var(--tc-ease);
+}
+.temporal-clock[data-travelling="true"] .tc-streaks {
+  opacity: .5;
+  transition-duration: var(--dur-feedback, 140ms);
+}
+.temporal-clock[data-travelling="true"][data-direction="forward"] .tc-streaks path {
+  animation: tc-streak-out .5s linear infinite;
+}
+.temporal-clock[data-travelling="true"][data-direction="backward"] .tc-streaks path {
+  animation: tc-streak-in .5s linear infinite;
+}
+@keyframes tc-streak-out { to { stroke-dashoffset: -16; } }
+@keyframes tc-streak-in { to { stroke-dashoffset: 16; } }
+
+/* ---- Orbital ring -------------------------------------------------- */
+
+.tc-orbit {
+  transform-origin: 200px 200px;
+  transform: rotate(var(--orbit-angle, 0deg));
+  transition: transform var(--clock-dur, 900ms) var(--tc-ease);
+}
+.tc-orbit-idle {
+  transform-origin: 200px 200px;
+  animation: tc-orbit-idle 120s linear infinite;
+}
+@keyframes tc-orbit-idle { to { transform: rotate(-360deg); } }
+
+.tc-orbit-ring {
+  fill: none;
+  stroke: var(--tc-light);
+  stroke-width: 1;
+  stroke-dasharray: 1 5;
+  opacity: .7;
+}
+.tc-orbit-inner {
+  fill: none;
+  stroke: var(--tc-fine);
+  stroke-width: 1;
+}
+.tc-orbit-node { fill: var(--tc-light); }
+.tc-orbit-tick { stroke: var(--tc-stroke); stroke-width: 1; }
+
+.temporal-clock[data-travelling="true"] .tc-orbit-ring { opacity: 1; }
+
+/* ---- Hand ---------------------------------------------------------- */
+
+.tc-hand {
+  transform-origin: 200px 200px;
+  transform: rotate(var(--hand-angle, 0deg));
+  transition: transform var(--clock-dur, 900ms) var(--tc-ease);
+}
+.tc-hand-shaft {
+  stroke: var(--tc-text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.tc-hand-tip { fill: var(--tc-focal); }
+.tc-hand-pivot {
+  fill: var(--tc-well-out);
+  stroke: var(--tc-focal);
+  stroke-width: 1.5;
+}
+
+.tc-ghost-hand {
+  transform-origin: 200px 200px;
+  transform: rotate(var(--ghost-angle, 0deg));
+}
+.tc-ghost-hand path {
+  stroke: var(--tc-light);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+/* ---- Bezel drag zone ----------------------------------------------- */
+
+.temporal-clock .tc-drag-zone { pointer-events: none; }
+.tc-drag-zone circle {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: grab;
+  touch-action: none;
+}
+.temporal-clock[data-dragging="true"] .tc-drag-zone circle { cursor: grabbing; }
+
+/* ---- Readout ------------------------------------------------------- */
+
+.tc-readout {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2em;
+  text-align: center;
+  pointer-events: none;
+}
+.tc-eyebrow {
+  font-size: clamp(.625rem, 2.4cqi, .75rem);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--tc-muted);
+}
+.tc-year {
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: clamp(1.75rem, 15cqi, 4.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tc-text);
+}
+.tc-title {
+  font-size: clamp(.75rem, 2.9cqi, .9375rem);
+  line-height: 1.3;
+  color: var(--tc-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tc-delta {
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: clamp(.6875rem, 2.6cqi, .8125rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+  color: var(--tc-light);
+  opacity: 0;
+  transition: opacity var(--dur-ui, 280ms) var(--tc-ease);
+}
+.tc-delta[data-visible="true"] { opacity: 1; }
+.is-compact .tc-year { font-size: clamp(1.5rem, 17cqi, 3rem); }
+
+/* ---- Stop markers -------------------------------------------------- */
+
+.tc-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tc-marker {
+  position: absolute;
+  width: var(--tc-hit);
+  height: var(--tc-hit);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tc-dot {
+  width: var(--tc-dot);
+  height: var(--tc-dot);
+  border-radius: 50%;
+  background: var(--tc-well-out);
+  border: 1.5px solid var(--tc-light);
+  transition: transform var(--dur-feedback, 140ms) var(--tc-ease), background-color var(--dur-ui, 280ms) var(--tc-ease), border-color var(--dur-ui, 280ms) var(--tc-ease);
+}
+.tc-marker.tc-kind-fiction .tc-dot { border-style: dashed; }
+.tc-marker:hover .tc-dot, .tc-marker.is-ghost .tc-dot { transform: scale(1.35); background: var(--tc-light); }
+.tc-marker.is-current .tc-dot {
+  background: var(--tc-focal);
+  border-color: var(--tc-focal);
+  transform: scale(1.3);
+  box-shadow: 0 0 0 3px var(--tc-well-out), 0 0 12px 1px color-mix(in srgb, var(--tc-focal) 45%, transparent);
+}
+:root[data-theme="light"] .temporal-clock .tc-marker.is-current .tc-dot {
+  box-shadow: 0 0 0 3px var(--tc-well-in);
+}
+.tc-marker:focus { outline: none; }
+.tc-marker:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--tc-focal));
+  outline-offset: 2px;
+}
+
+.tc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Reduced motion ------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .temporal-clock *,
+  .temporal-clock *::before,
+  .temporal-clock *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .temporal-clock[data-travelling] .tc-streaks { opacity: 0; }
+}
+
+/* ---- Forced colours ------------------------------------------------ */
+
+@media (forced-colors: active) {
+  .temporal-clock {
+    --tc-stroke: CanvasText;
+    --tc-fine: GrayText;
+    --tc-light: CanvasText;
+    --tc-focal: Highlight;
+    --tc-text: CanvasText;
+    --tc-muted: CanvasText;
+    --tc-well-in: Canvas;
+    --tc-well-out: Canvas;
+  }
+  .tc-marker.is-current .tc-dot { box-shadow: none; forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  .tc-marker:focus-visible { outline-color: Highlight; }
+  .tc-streaks { display: none; }
+}

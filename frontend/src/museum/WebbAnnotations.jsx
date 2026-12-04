@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import carinaDetail from '../../assets/carina.jpg';
 import { art } from './art.js';
 import { Credit } from './Artwork.jsx';
+import './webb.css';
 
 const points = [
   { id: 'ridge', position: [19.3, 29.5], title: 'Le pilier sculpté',
@@ -18,7 +19,7 @@ export function WebbAnnotations({ annotation, onSelect }) {
   const [imageState, setImageState] = useState('loading');
   return <section className="webb-lab" aria-labelledby="webb-lab-title">
     <figure className="webb-image">
-      <div className="webb-surface">
+      <div className="webb-surface" style={{ '--fx': selected.position[0] + '%', '--fy': selected.position[1] + '%' }}>
         <picture>
           <source media="(max-width: 850px)" srcSet={asset.src} />
           <img src={carinaDetail} alt={asset.alt} width="1280" height="741"
@@ -30,15 +31,24 @@ export function WebbAnnotations({ annotation, onSelect }) {
         {imageState === 'ready' && points.map((point, index) => <button key={point.id} type="button" className="webb-point"
           style={{ '--x': point.position[0] + '%', '--y': point.position[1] + '%' }}
           aria-label={point.title} aria-pressed={selected.id === point.id} aria-controls="webb-reading"
-          onClick={() => onSelect(point.id)}>{index + 1}</button>)}
+          onClick={() => onSelect(point.id)}><span aria-hidden="true">{index + 1}</span></button>)}
+        {imageState === 'ready' && <div className="webb-acquisition" aria-hidden="true">
+          <div className="webb-frame">
+            <svg viewBox="0 0 100 100" focusable="false">
+              <path className="webb-frame-brackets" d="M2 24V2h22M76 2h22v22M98 76v22H76M24 98H2V76" />
+              <path className="webb-frame-reticle" d="M50 22v10M50 68v10M22 50h10M68 50h10" />
+            </svg>
+            <span key={selected.id} className="webb-scan" />
+          </div>
+        </div>}
       </div>
       <Credit asset={asset} />
     </figure>
     <div className="webb-notes">
       <h2 id="webb-lab-title">Lire l’image</h2>
       <p>Repérez trois détails de l’image infrarouge.</p>
-      <ol className="webb-choices">{points.map(point => <li key={point.id}>
-        <button type="button" aria-pressed={selected.id === point.id} onClick={() => onSelect(point.id)}>{point.title}</button>
+      <ol className="webb-choices">{points.map((point, index) => <li key={point.id}>
+        <button type="button" aria-pressed={selected.id === point.id} onClick={() => onSelect(point.id)}><span className="webb-choice-index" aria-hidden="true">{index + 1}</span>{point.title}</button>
       </li>)}</ol>
       <div id="webb-reading" aria-live="polite" aria-atomic="true"><h3>{selected.title}</h3><p>{selected.text}</p></div>
       <a href={asset.url}>Consulter la notice scientifique ESA/Webb</a>

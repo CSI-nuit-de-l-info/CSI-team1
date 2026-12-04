@@ -1,0 +1,164 @@
+/* Chronosphere — the timeline as two planes: the Temporal Clock (instrument)
+   beside the era scene (reading + artifact), and the Temporal Jump stages.
+   Imported from Exhibitions.jsx, which loads before the global stylesheets,
+   so every rule is scoped under .chronosphere to take precedence.
+   Stages (data-stage on .era-scene): idle | shift (minor jump) |
+   acquire → displace → arrive → reveal (major jump). See useTemporalJump. */
+
+.chronosphere {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(.75rem, 1.6vw, 1.5rem);
+  align-items: stretch;
+}
+
+/* ---- Instrument plane ---------------------------------------------- */
+
+/* Phones: the stop list and Précédent / Suivant below are the instrument. */
+.chronosphere > .chrono-instrument { display: none; }
+
+@media (min-width: 761px) {
+  .chronosphere > .chrono-instrument {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: clamp(.75rem, 2vw, 1.5rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card, 10px);
+    background:
+      radial-gradient(circle at 50% 46%, var(--accent-soft, #78B9FF24), transparent 62%),
+      var(--surface-3, #0C1426);
+  }
+  .chronosphere .chrono-instrument .temporal-clock { width: min(100%, 340px); }
+}
+
+:root[data-theme="light"] .chronosphere > .chrono-instrument {
+  background:
+    radial-gradient(circle at 50% 46%, #FFFFFF 0, #FFFFFF00 64%),
+    linear-gradient(180deg, var(--surface-3, #E9EEF5), var(--surface-2, #DFE6F0));
+  border-color: var(--line, #C7D1DF);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 1024px) {
+  .chronosphere { grid-template-columns: minmax(19rem, min(40vw, 520px)) minmax(0, 1fr); }
+  .chronosphere .chrono-instrument .temporal-clock { width: min(100%, 520px); }
+  .chronosphere .era-scene .era-copy { width: min(32rem, 64%); }
+}
+/* At 1024px a future illustration stacks above its text (cinematic.css), making
+   the scene tall: the instrument then starts at the top and stays in view. */
+@media (min-width: 1024px) and (max-width: 1024.98px) {
+  .chronosphere .chrono-instrument .temporal-clock { align-self: start; position: sticky; top: 6.5rem; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .chronosphere .era-scene .era-copy { width: min(30rem, 86%); }
+  .chronosphere .era-scene .era-copy h2 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); }
+}
+
+/* ---- Era scene additions ------------------------------------------- */
+
+.chronosphere .era-scene { margin: 0; --jx: 18px; }
+.chronosphere .era-scene[data-direction="backward"] { --jx: -18px; }
+
+.chronosphere .era-copy .era-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .75rem;
+  margin: 0 0 .75rem;
+}
+.chronosphere .era-copy .era-meta .eyebrow { margin: 0; }
+
+/* Light streaks, painted only while displacing. */
+.chronosphere .era-streaks {
+  position: absolute;
+  z-index: 1;
+  inset: 0 -40%;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 21px, #78B9FF38 21px 22px, transparent 22px 47px),
+    repeating-linear-gradient(180deg, transparent 0 34px, #FFB56B2E 34px 35px, transparent 35px 73px);
+  -webkit-mask-image:
+    radial-gradient(ellipse 46% 42% at 50% 48%, #000 20%, transparent 78%),
+    repeating-linear-gradient(90deg, #000 0 110px, transparent 110px 190px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 46% 42% at 50% 48%, #000 20%, transparent 78%),
+    repeating-linear-gradient(90deg, #000 0 110px, transparent 110px 190px);
+  mask-composite: intersect;
+}
+
+/* ---- Major Temporal Jump ------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .chronosphere .era-scene:not([data-stage="idle"]) .era-visual .museum-art :is(img, svg) { will-change: transform, filter, opacity; }
+
+  /* acquire (0–180ms): the destination year illuminates. */
+  .chronosphere .era-scene[data-stage="acquire"] .era-visual .museum-art :is(img, svg) { animation: cs-img-acquire 180ms linear both; }
+  .chronosphere .era-scene[data-stage="acquire"] .era-year { animation: cs-year-acquire 180ms var(--ease-out) both; }
+
+  /* displace (180–550ms): streaks and the artifact travel, briefly blurred. */
+  .chronosphere .era-scene[data-stage="displace"] .era-visual .museum-art :is(img, svg) { animation: cs-img-displace 370ms cubic-bezier(.45, 0, .55, 1) both; }
+  .chronosphere .era-scene[data-stage="displace"] .era-year { animation: cs-year-lit 370ms linear both; }
+  .chronosphere .era-scene[data-stage="displace"] .era-streaks { animation: cs-streaks 370ms cubic-bezier(.3, 0, .7, 1) both; }
+  .chronosphere .era-scene[data-stage="displace"] .era-warp { animation: era-warp 370ms ease-out both; }
+
+  /* arrive (550–850ms): the artifact resolves, the year settles. */
+  .chronosphere .era-scene[data-stage="arrive"] .era-visual .museum-art :is(img, svg) { animation: cs-img-arrive 300ms var(--ease-out) both; }
+  .chronosphere .era-scene[data-stage="arrive"] .era-year { animation: cs-year-settle 300ms var(--ease-out) both; }
+
+  /* Reading layer waits for the arrival; the action stays visible and usable. */
+  .chronosphere .era-scene:is([data-stage="acquire"], [data-stage="displace"], [data-stage="arrive"]) .era-copy > :not(.primary) { opacity: 0; }
+  .chronosphere .era-scene:is([data-stage="acquire"], [data-stage="displace"], [data-stage="arrive"]) .era-copy > .primary { opacity: .6; }
+
+  /* reveal (850–1200ms): title first, then meta, summary, context, action. */
+  .chronosphere .era-scene[data-stage="reveal"] .era-copy > * { animation: cs-reveal 200ms var(--ease-out) both; }
+  .chronosphere .era-scene[data-stage="reveal"] .era-copy > .era-meta { animation-delay: 50ms; }
+  .chronosphere .era-scene[data-stage="reveal"] .era-copy > .era-summary { animation-delay: 90ms; }
+  .chronosphere .era-scene[data-stage="reveal"] .era-copy > .era-why { animation-delay: 120ms; }
+  .chronosphere .era-scene[data-stage="reveal"] .era-copy > .primary { animation: cs-reveal-action 200ms var(--ease-out) 150ms both; }
+}
+
+/* Forward: the destination arrives from the right and streaks flow leftward;
+   backward mirrors it (--jx changes sign). Luminance changes stay gentle. */
+@keyframes cs-img-acquire {
+  from { opacity: .22; filter: blur(9px); transform: translateX(calc(var(--jx) * 2)) scale(1.05); }
+  to { opacity: .36; filter: blur(9px); transform: translateX(calc(var(--jx) * 1.8)) scale(1.05); }
+}
+@keyframes cs-img-displace {
+  from { opacity: .36; filter: blur(9px); transform: translateX(calc(var(--jx) * 1.8)) scale(1.05); }
+  to { opacity: .82; filter: blur(4px); transform: translateX(calc(var(--jx) * .4)) scale(1.02); }
+}
+@keyframes cs-img-arrive {
+  from { opacity: .82; filter: blur(4px); transform: translateX(calc(var(--jx) * .4)) scale(1.02); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+@keyframes cs-year-acquire {
+  from { opacity: 0; transform: scale(.97); text-shadow: 0 .04em .14em #070B16aa; }
+  to { opacity: 1; transform: none; color: #FFD3A3; text-shadow: 0 0 .28em #FFB56B66, 0 .04em .14em #070B16aa; }
+}
+@keyframes cs-year-lit {
+  from, to { color: #FFD3A3; text-shadow: 0 0 .28em #FFB56B66, 0 .04em .14em #070B16aa; }
+}
+@keyframes cs-year-settle {
+  from { color: #FFD3A3; text-shadow: 0 0 .28em #FFB56B66, 0 .04em .14em #070B16aa; }
+  to { color: var(--attention); text-shadow: 0 .04em .14em #070B16aa; }
+}
+@keyframes cs-streaks {
+  0% { opacity: 0; transform: translateX(calc(var(--jx) * 10)) scaleX(.85); }
+  30% { opacity: .75; }
+  100% { opacity: 0; transform: translateX(calc(var(--jx) * -10)) scaleX(1.15); }
+}
+@keyframes cs-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cs-reveal-action {
+  from { opacity: .6; }
+  to { opacity: 1; }
+}
+
+@media (forced-colors: active) {
+  .chronosphere .era-streaks { display: none; }
+}

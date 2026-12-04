@@ -60,6 +60,10 @@ export function useMuseumNavigation(yearOf) {
       const scroll = event.state?.museumScroll;
       setEntry(previous => {
         const journey = { ...describeJourney(previous.route, route, describe.current), id: ++journeys };
+        // Between two timeline stops the Chronosphere runs its own temporal
+        // jump: no page-level transition, exactly like an in-page selection.
+        const betweenStops = previous.route.page === 'timeline' && route.page === 'timeline';
+        if (betweenStops) return { route, scroll, journey: { ...journey, kind: 'none' } };
         // Without an animation, change the page in this very render.
         if (!motionAllowed()) return { route, scroll, journey };
         return { ...previous, pending: { route, scroll, journey } };

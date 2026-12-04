@@ -11,30 +11,33 @@ import aquagenesis from '../../assets/scenes/aquagenesis-future.webp';
 import terrapulse from '../../assets/scenes/terrapulse-future.webp';
 import oceanguard from '../../assets/scenes/oceanguard-future.webp';
 
+// Presentation-only media classification: documentary (real photographs), diagram
+// (project illustrations), projection (fictional future imagery). Width/height are
+// the intrinsic pixel sizes, used to reserve layout space before decoding.
 export const conceptualScenes = {
-  aquagenesis: { src: aquagenesis, alt: 'Une tour imaginaire de captage de l’humidité se dresse au-dessus des dunes du Sahel.' },
-  terrapulse: { src: terrapulse, alt: 'Une ville imaginaire en terrasses, avec des jardins suspendus, des passerelles et des ombrières solaires.' },
-  oceanguard: { src: oceanguard, alt: 'Une bouée scientifique futuriste au premier plan, avec une station flottante et des robots sous-marins.' },
-  atlas: { src: atlas, alt: 'Maquette isométrique d’un littoral fictif, avec trois bouées, des bâtiments et des lignes de profondeur' },
-  cooling: { src: cooling, alt: 'Installation fictive de rafraîchissement collectif, avec toit solaire, bassin et arbres dans un îlot urbain' },
-  dart: { src: dart, alt: 'Vue d’artiste de la sonde DART et de ses panneaux solaires en approche de Dimorphos devant Didymos, sans respect des échelles' },
-  desert: { src: desert, alt: 'Reconstitution conceptuelle d’un véhicule d’expédition dans les dunes du Namib au crépuscule' },
-  refuge: { src: refuge, alt: 'Refuge de montagne fictif et trois balises radio reliées à travers le relief' },
+  aquagenesis: { src: aquagenesis, kind: 'projection', width: 1440, height: 810, alt: 'Une tour imaginaire de captage de l’humidité se dresse au-dessus des dunes du Sahel.' },
+  terrapulse: { src: terrapulse, kind: 'projection', width: 1440, height: 810, alt: 'Une ville imaginaire en terrasses, avec des jardins suspendus, des passerelles et des ombrières solaires.' },
+  oceanguard: { src: oceanguard, kind: 'projection', width: 1440, height: 810, alt: 'Une bouée scientifique futuriste au premier plan, avec une station flottante et des robots sous-marins.' },
+  atlas: { src: atlas, kind: 'diagram', width: 1200, height: 680, alt: 'Maquette isométrique d’un littoral fictif, avec trois bouées, des bâtiments et des lignes de profondeur' },
+  cooling: { src: cooling, kind: 'diagram', width: 1200, height: 680, alt: 'Installation fictive de rafraîchissement collectif, avec toit solaire, bassin et arbres dans un îlot urbain' },
+  dart: { src: dart, kind: 'diagram', width: 1200, height: 680, alt: 'Vue d’artiste de la sonde DART et de ses panneaux solaires en approche de Dimorphos devant Didymos, sans respect des échelles' },
+  desert: { src: desert, kind: 'diagram', width: 1200, height: 680, alt: 'Reconstitution conceptuelle d’un véhicule d’expédition dans les dunes du Namib au crépuscule' },
+  refuge: { src: refuge, kind: 'diagram', width: 1200, height: 680, alt: 'Refuge de montagne fictif et trois balises radio reliées à travers le relief' },
 };
 
 export const art = {
   carina: {
-    src: carina, alt: 'Crête de gaz orangée sur un fond étoilé bleu, dans la nébuleuse de la Carène',
+    src: carina, kind: 'documentary', width: 1080, height: 625, alt: 'Crête de gaz orangée sur un fond étoilé bleu, dans la nébuleuse de la Carène',
     caption: 'Falaises cosmiques, NGC 3324 · Webb / NIRCam, 2022',
     credit: 'NASA, ESA, CSA, and STScI', url: 'https://esawebb.org/images/weic2205a/',
   },
   pluto: {
-    src: pluto, alt: 'Disque de Pluton, dont la plaine claire en forme de cœur se détache en fausses couleurs',
+    src: pluto, kind: 'documentary', width: 1200, height: 830, alt: 'Disque de Pluton, dont la plaine claire en forme de cœur se détache en fausses couleurs',
     caption: 'Pluton en fausses couleurs · New Horizons, 2015',
     credit: 'NASA/JHUAPL/SwRI', url: 'https://science.nasa.gov/resource/pluto-dazzles-in-false-color/',
   },
   coast: {
-    src: coast, alt: 'Vue Landsat de l’entrée du bassin d’Arcachon, avec bancs de sable et dune côtière',
+    src: coast, kind: 'documentary', width: 1090, height: 726, alt: 'Vue Landsat de l’entrée du bassin d’Arcachon, avec bancs de sable et dune côtière',
     caption: 'Bassin d’Arcachon · Landsat 8, 2024 · image de contexte',
     credit: 'NASA Earth Observatory / Wanmei Liang, données Landsat de l’USGS',
     url: 'https://science.nasa.gov/earth/earth-observatory/a-morphing-monument-of-sand-154130/',

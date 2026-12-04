@@ -1,0 +1,144 @@
+/* M4 Inspection — Webb "Lire l'image" instrument layer.
+   Loaded by WebbAnnotations.jsx, i.e. before museum.css: selectors are scoped
+   under .webb-lab so they win over the base rules without editing museum.css. */
+
+/* The photograph is dark media in both themes: pin instrument colours locally. */
+.webb-lab .webb-surface {
+  --media-accent: #78B9FF;
+  --media-attention: #FFB56B;
+  --media-ink: #070B16;
+  overflow: clip;
+  color-scheme: dark;
+}
+
+/* Instrument markers: 44px hit area, 30px visible ring. */
+.webb-lab .webb-point {
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--media-accent);
+  font-family: var(--font-display);
+  font-size: .8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+.webb-lab .webb-point span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--media-accent);
+  border-radius: 50%;
+  background: #070B16D9;
+  box-shadow: 0 0 0 1px #070B1699;
+  transition: background-color var(--dur-feedback) var(--ease-out), border-color var(--dur-feedback) var(--ease-out), color var(--dur-feedback) var(--ease-out);
+}
+.webb-lab .webb-point:hover:enabled span { border-color: #A9D2FF; color: #A9D2FF; }
+.webb-lab .webb-point[aria-pressed="true"] { background: transparent; color: var(--media-ink); box-shadow: none; }
+.webb-lab .webb-point[aria-pressed="true"] span { border-color: var(--media-attention); background: var(--media-attention); }
+.webb-lab .webb-point:focus-visible { outline: 2px solid #F1F5FF; outline-offset: 0; box-shadow: 0 0 0 4px #070B16; }
+
+/* Acquisition frame: a full-surface layer translated by the selected point's
+   percentage coordinates (translate % = % of the layer = % of the image). */
+.webb-acquisition {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(var(--fx, 50%), var(--fy, 50%));
+  transition: transform 200ms var(--ease-out);
+}
+.webb-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(96px, 14%, 168px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  animation: webb-frame-in 200ms var(--ease-out);
+}
+.webb-frame svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: square; }
+.webb-frame-brackets { stroke: var(--media-accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.webb-frame-reticle { stroke: var(--media-attention); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+/* One opacity-only scan band, replayed only when the selection changes (key). */
+.webb-scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0 42%, #78B9FF2E 50%, transparent 58% 100%);
+  opacity: 0;
+  animation: webb-scan 380ms var(--ease-out) 1;
+}
+@keyframes webb-scan {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes webb-frame-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Text equivalents: a numbered instrument list, selection marked by more than colour. */
+.webb-lab .webb-choices { margin: 1rem 0; gap: 0; border-block: 1px solid var(--line); }
+.webb-lab .webb-choices li + li { border-block-start: 1px solid var(--line); }
+.webb-lab .webb-choices button {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 48px;
+  padding: .5rem .6rem;
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+.webb-lab .webb-choices button:hover:enabled { background: var(--accent-soft); }
+.webb-lab .webb-choices button[aria-pressed="true"] {
+  border-inline-start-color: var(--attention);
+  background: var(--selected-surface);
+  color: var(--text);
+}
+.webb-choice-index {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.webb-lab [aria-pressed="true"] > .webb-choice-index { border-color: var(--attention); background: var(--attention); color: var(--ink); }
+
+/* Explanation: opaque theme surface. */
+.webb-lab .webb-notes { background: var(--surface); color: var(--text); }
+.webb-lab .webb-notes h2 { font-family: var(--font-display); }
+.webb-lab #webb-reading { border-block-start: 0; padding-block: .25rem .9rem; }
+.webb-lab #webb-reading h3 { font-family: var(--font-display); font-size: var(--fs-h3); color: var(--text); }
+.webb-lab #webb-reading p { color: var(--text); line-height: 1.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .webb-acquisition { transition: none; }
+  .webb-frame { animation: none; }
+  .webb-scan { display: none; }
+  .webb-lab .webb-point span { transition: none; }
+}
+@media (forced-colors: active) {
+  .webb-frame-brackets, .webb-frame-reticle { stroke: CanvasText; }
+  .webb-lab .webb-point span { border-color: ButtonText; }
+  .webb-lab .webb-point[aria-pressed="true"] span { background: Highlight; color: HighlightText; }
+  .webb-lab .webb-choices button[aria-pressed="true"] { border-inline-start-color: Highlight; }
+}

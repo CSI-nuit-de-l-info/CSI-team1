@@ -10,6 +10,10 @@ const chambers = [
   '298,332 462,332 497,366 497,451 474,476 286,476 263,451 263,366',
   '538,301 671,301 718,343 718,424 705,458 522,458 490,423 490,346',
 ];
+const passages = 'M380 250L153 116m227 134V80m0 170 227-134M380 250 153 384m227-134v170m0-170 227 134';
+// Instrument graduations along the sheet edge (decorative, no measured scale).
+const planTicks = Array.from({ length: 37 }, (_, i) => 'M' + (20 + i * 20) + ' 16v' + (i % 5 ? 4 : 9) + 'M' + (20 + i * 20) + ' 484v-' + (i % 5 ? 4 : 9)).join('')
+  + Array.from({ length: 23 }, (_, i) => 'M16 ' + (30 + i * 20) + 'h' + (i % 5 ? 4 : 9) + 'M744 ' + (30 + i * 20) + 'h-' + (i % 5 ? 4 : 9)).join('');
 
 export function RoomIcon({ name }) {
   const icons = {
@@ -42,17 +46,21 @@ export function MuseumMap({ roomId, navigate, exhibits, visited }) {
       <div className="museum-floor" aria-label="Salles du musée" role="group">
         <svg className="museum-blueprint" viewBox="0 0 760 500" aria-hidden="true">
           <defs><pattern id="floor-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#70899e" strokeOpacity=".17"/>
+            <path className="plan-grid-line" d="M 20 0 L 0 0 0 20" />
           </pattern></defs>
-          <path d="M16 16h728v468H16z" fill="url(#floor-grid)" stroke="#526777"/>
-          <path className="museum-passages" d="M380 250L153 116m227 134V80m0 170 227-134M380 250 153 384m227-134v170m0-170 227 134" />
+          <path className="plan-sheet" d="M16 16h728v468H16z" fill="url(#floor-grid)" />
+          <path className="plan-ticks" d={planTicks} />
+          <path className="plan-registration" d="M24 36V24h12M724 24h12v12M736 464v12h-12M36 476H24v-12" />
+          <path className="museum-passages" d={passages} />
+          <path className="museum-passage-axis" d={passages} />
           {museumRooms.map((room, index) => <g key={room.id}>
             <polygon points={chambers[index]} style={{ '--room-accent': room.accent }} className={selected.id === room.id ? 'chamber is-selected' : 'chamber'} />
             <polyline points={chambers[index]} className="chamber-inside" style={{ '--room-accent': room.accent }} />
           </g>)}
-          <path d="M335 189H425L449 213V287L425 311H335L311 287V213Z" fill="#202d38" stroke="#d7eea1" strokeWidth="1.5"/>
-          <path d="M380 210l7 15 15 7-15 7-7 15-7-15-15-7 15-7Z" fill="#d7eea1"/>
-          <text x="380" y="278" textAnchor="middle" fill="#e9efeb" fontSize="15" fontWeight="700" letterSpacing="2">HALL</text>
+          <polygon className="chamber-selection" points={chambers[Math.max(0, museumRooms.indexOf(selected))]} />
+          <path className="plan-hall" d="M335 189H425L449 213V287L425 311H335L311 287V213Z" />
+          <path className="plan-hall-mark" d="M380 210l7 15 15 7-15 7-7 15-7-15-15-7 15-7Z" />
+          <text className="plan-hall-label" x="380" y="278" textAnchor="middle" fontSize="15" fontWeight="700" letterSpacing="2">HALL</text>
         </svg>
         {museumRooms.map(room => <MuseumLink key={room.id} navigate={selectRoom} keepPosition route={{ page: 'map', id: room.id }}
           className="floor-room" aria-current={selected.id === room.id ? 'location' : undefined}

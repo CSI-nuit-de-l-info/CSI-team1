@@ -3,19 +3,44 @@ import { museum } from './data/museum.js';
 import { caseStageView, decisionRecord, publicationPlan } from './investigation/atlasDecisions.js';
 import { evaluateEvidence } from './investigation/evaluateEvidence.js';
 import { MissionEvidence } from './mission/Mission.jsx';
+import './investigation/evidenceNetwork.css';
 
-function Evidence({ items, headingRef, onDecide }) {
+// Limitation recorded for every scenario piece by decisionRecord() in atlasDecisions.js (displayed, not altered).
+const pieceLimitation = 'Pièce du scénario. Sa portée dépend du lieu, de la date et de la méthode décrits.';
+
+function EvidenceRelation({ decision }) {
+  // The only relationship present in the data: the piece is listed for this decision
+  // (decisionRecord evidence). No support or causal link to a publication is recorded.
+  return <div className="evidence-relation">
+    <svg viewBox="0 0 40 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="3" /><path d="M9 12h23" pathLength="1" /><path d="M28 7l6 5-6 5" pathLength="1" /></svg>
+    <dl>
+      <div><dt>Relation enregistrée</dt><dd>Disponible pour la décision «&nbsp;{decision}&nbsp;»</dd></div>
+      <div><dt>Lien avec une publication</dt><dd><span aria-hidden="true">? </span>Non déterminé par le dossier</dd></div>
+    </dl>
+  </div>;
+}
+
+function Evidence({ items, headingRef, onDecide, active, onActivate, decision }) {
   const [opened, setOpened] = useState([]);
   return <div className="investigation-evidence dossier-evidence">
     <div className="evidence-header"><h4 tabIndex="-1" ref={headingRef}>Pièces du dossier</h4><span aria-live="polite">{opened.length} / {items.length} consultées</span></div>
-    {items.map(item => <details key={item.id} data-piece={item.id.includes("lab") ? "lab" : "archive"} onToggle={event => {
-      if (event.currentTarget.open) setOpened(previous => previous.includes(item.id) ? previous : [...previous, item.id]);
+    {items.map(item => <details key={item.id} className="evidence-card" data-active={active === item.id || undefined}
+      data-piece={item.id.includes("lab") ? "lab" : "archive"} onToggle={event => {
+      const open = event.currentTarget.open;
+      if (open) setOpened(previous => previous.includes(item.id) ? previous : [...previous, item.id]);
+      onActivate(item.id, open);
     }}>
       <summary>
-        <span className="evidence-entry"><span className="evidence-time">{item.time}</span><span>{item.title}</span></span>
+        <span className="evidence-entry"><span className="evidence-title">{item.title}</span>
+          <span className="evidence-meta"><span className="evidence-time"><span aria-hidden="true">◷ </span>{item.time}</span>
+            <span className="status-tag" data-kind="fiction">Pièce fictive</span></span></span>
         {opened.includes(item.id) && <span className="evidence-seen" aria-label="Consultée">✓</span>}
       </summary>
-      <p>{item.detail}</p>
+      <div className="evidence-body">
+        <p>{item.detail}</p>
+        {active === item.id && decision && <EvidenceRelation decision={decision} />}
+        <p className="evidence-limit"><span aria-hidden="true">△ </span><strong>Limite</strong> {pieceLimitation}</p>
+      </div>
     </details>)}
     {onDecide && <button type="button" onClick={onDecide}>Passer à la décision</button>}
   </div>;
@@ -29,6 +54,9 @@ export function Investigation({ onComplete, mission }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [source, setSource] = useState(() => mission?.checkpoint?.source ?? null);
+  // Presentation only: the piece being examined, and the decision just saved (never set on restore or error).
+  const [activePiece, setActivePiece] = useState(null);
+  const [savedNow, setSavedNow] = useState(null);
   const restored = useRef(Boolean(mission?.checkpoint));
   const focus = useRef(null);
   const evidenceHeading = useRef(null);
@@ -40,6 +68,8 @@ export function Investigation({ onComplete, mission }) {
   const choice = view?.choices.find(item => item.id === selected);
   const plan = choice ? publicationPlan(stage.id, choice, context, history) : null;
   const lastDecision = history.at(-1);
+  const examined = view?.evidence.find(item => item.id === activePiece);
+  const fresh = Boolean(result && savedNow === history.length);
 
   function show(element) {
     element?.focus({ preventScroll: true });
@@ -91,6 +121,7 @@ export function Investigation({ onComplete, mission }) {
       setHistory(nextHistory);
       mission?.onCheckpoint({ stage, result: outcome, source: resultSource, history: nextHistory });
       setResult(outcome);
+      setSavedNow(nextHistory.length);
       if (!outcome.next && !mission) onComplete({ history: nextHistory, source: resultSource });
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -130,6 +161,8 @@ export function Investigation({ onComplete, mission }) {
             <a className="mission-index-link" href="#mission-navigation">Étapes de la mission</a>
           </div>}
           {stage && <Evidence key={stage.id} items={view.evidence} headingRef={evidenceHeading}
+            active={examined?.id} decision={result ? lastDecision?.stage : view.title}
+            onActivate={(id, open) => setActivePiece(current => open ? id : current === id ? null : current)}
             onDecide={result ? undefined : () => show(focus.current)} />}
           {history.length > 0 && <details className="investigation-log" ref={journal}><summary>Journal des décisions ({history.length})</summary>
             <ol>{history.map(item => <li key={item.sequence}>
@@ -160,11 +193,12 @@ export function Investigation({ onComplete, mission }) {
           </div>}
           {!stage ? <><h3>Ouvrir le dossier</h3><p>Une observation vient d’arriver et la commune attend votre publication.</p>
             <button type="button" className="primary" disabled={busy} onClick={start}>{busy ? 'Chargement…' : 'Commencer l’enquête'}</button></> :
-            result ? <div className="scene" key={stage.id + '-result'}>
+            result ? <div className="scene" key={stage.id + '-result'} data-fresh={fresh || undefined}>
               {result.outcome && <p className="eyebrow">Enquête terminée</p>}
               <h3 ref={focus} tabIndex="-1">{lastDecision.ending || 'Conséquence de votre choix'}</h3>
+              <p className="journal-mark"><span aria-hidden="true">◆ </span>Décision {history.length} consignée au journal</p>
               <p className="decision-feedback">{lastDecision.consequence}</p>
-              {context && <><p><strong>Publié dans l’atlas</strong><br />{lastDecision.wording}</p>
+              {context && <><p className="published-wording"><strong>Publié dans l’atlas</strong><br />{lastDecision.wording}</p>
                 <p>{lastDecision.reasoning}</p><p className="muted">Autre action possible : {lastDecision.alternative}</p></>}
               {result.next
                 ? <button type="button" className="primary" onClick={continueVisit}>Poursuivre le dossier</button>
@@ -176,7 +210,9 @@ export function Investigation({ onComplete, mission }) {
                   <button type="button" disabled={busy} onClick={start}>Rejouer l’enquête</button>
                 </div>}
             </div> : <form className="scene" key={stage.id} onSubmit={submit}>
-              <h3 ref={focus} tabIndex="-1">{view.title}</h3><p>{view.prompt}</p>
+              <h3 ref={focus} tabIndex="-1" data-linked={examined ? true : undefined}>{view.title}</h3><p>{view.prompt}</p>
+              {examined && <p className="evidence-link-note"><span aria-hidden="true">▣ </span>Pièce examinée : <strong>{examined.title}</strong>.
+                {' '}Disponible pour cette décision ; son lien avec une publication n’est pas déterminé par le dossier.</p>}
               <button type="button" className="case-back" onClick={() => show(evidenceHeading.current)}>Revenir aux pièces</button>
               <fieldset disabled={busy}><legend>Choisissez une publication</legend>
                 {view.choices.map(item => <label className="choice" key={item.id}>

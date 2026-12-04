@@ -5,7 +5,10 @@ dist/
 __pycache__/
 *.pyc
 .env
-
+/frontend/docs/
+AGENTS.md
+/frontend/AGENTS.md
+/frontend/.claude
 # Local tooling and Python artifacts
 .cache/
 .vite/
