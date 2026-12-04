@@ -14,7 +14,16 @@ command -v node >/dev/null || { echo "Node.js 22.12+ is required (expected in ~/
 [ -f "$ROOT/backend/.env" ] || { echo "Missing $ROOT/backend/.env (copy backend/.env.example)." >&2; exit 1; }
 
 cd "$ROOT"
-git pull --ff-only
+
+if [ -n "${DEPLOY_COMMIT:-}" ]; then
+  echo "Deploying tested commit: $DEPLOY_COMMIT"
+  git fetch origin main
+  git cat-file -e "$DEPLOY_COMMIT^{commit}"
+  git checkout --detach "$DEPLOY_COMMIT"
+else
+  git checkout main
+  git pull --ff-only
+fi
 
 # Backend
 cd "$ROOT/backend"
